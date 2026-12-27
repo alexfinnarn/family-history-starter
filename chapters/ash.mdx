@@ -1,0 +1,49 @@
+---
+title: The Ashes and the forty acres
+years: 1848 to 1856
+order: 1
+line: The Ash line
+description: A brother and sister leave Cork, and eight years later one of them signs for a farm.
+events: [ash-crossing, ash-deed, ash-honora]
+guesses:
+  - claim: The Michael on the ship is the Michael on the deed.
+    why: The name and the age fit, and Honora’s name came down in the family. No single record puts him in both places.
+    sources: [passengers-1848, deed-ash-1856]
+gaps:
+  - passage: Honora
+    want: Anything with Honora’s name on it after 1848.
+    most:
+      place: 2
+      ask: A letter, a photograph or a gravestone for Honora Ash. We lose her after the ship.
+---
+
+<Scene title="Two names, one after the other" people="michael-ash honora-ash" turn="The passenger list, 1848">
+
+In 1848 a clerk in New York <Source id="passengers-1848">writes down Michael Ash, 19</Source>, a laborer from Cork. The next line is Honora, who is 17.
+
+Nobody older is with them.
+
+<Excerpt slot="show" source="passengers-1848" box={[60, 330, 1280, 400]} marks={[[80, 566, 1220, 150]]} words="Michael Ash, 19, laborer, Cork. Honora Ash, 17, servant, Cork" />
+
+</Scene>
+
+<Scene title="“Forty acres”" people="michael-ash" turn="The deed, 1856">
+
+Eight years later Michael <Source id="deed-ash-1856">buys a corner of section nine</Source> from Samuel Orr for two hundred dollars. The spring and the timber come with it.
+
+He signs with an X. He can’t write his name, and he owns a farm.
+
+<Excerpt slot="show" source="deed-ash-1856" box={[60, 330, 1280, 314]} marks={[[84, 488, 650, 72]]} words="Samuel Orr, for the sum of two hundred dollars, sells to Michael Ash forty acres" />
+<Excerpt slot="show" source="deed-ash-1856" box={[60, 726, 1280, 156]} marks={[[84, 802, 530, 72]]} words="Signed before me, April 3, 1856. Michael Ash, his mark: X" label="His mark, on the same page" />
+
+</Scene>
+
+<Scene title="Honora" people="honora-ash michael-ash walter-ash" turn="An empty frame">
+
+The family says Honora kept house for her brother on those forty acres. We haven’t found her in any record after the ship.
+
+Michael’s great-grandson Walter grew up on the farm. He comes back in [the last chapter](/chapters/fourways/).
+
+<Wanted slot="show" chapter="ash" passage="Honora" />
+
+</Scene>

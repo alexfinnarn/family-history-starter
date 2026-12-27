@@ -1,0 +1,12 @@
+.DS_Store
+
+# Private family files. Never commit these.
+private/
+*.ged
+
+# Made by the tools.
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/

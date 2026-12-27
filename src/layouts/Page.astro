@@ -1,0 +1,32 @@
+---
+// What every page of the site shares.
+import '../styles/base.css';
+import '../menu/menu.css';
+import config from '../../family.config';
+import { menuButton, menuDialog } from '../menu/html';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!config.searchEngines && <meta name="robots" content="noindex" />}
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="menu-bar" set:html={menuButton} />
+    <slot />
+    <Fragment set:html={menuDialog()} />
+    <script>
+      import '../menu/menu.js';
+    </script>
+  </body>
+</html>

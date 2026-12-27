@@ -1,0 +1,13 @@
+[
+  { "id": "ash-crossing", "people": ["michael-ash", "honora-ash"], "place": "new-york", "from": "1848", "event": "Michael and Honora arrive from Cork", "confidence": "record", "sources": ["passengers-1848"] },
+  { "id": "ash-deed", "people": ["michael-ash"], "place": "fourways", "from": "1856-04-03", "event": "Michael buys forty acres", "confidence": "record", "sources": ["deed-ash-1856"] },
+  { "id": "ash-honora", "people": ["honora-ash"], "place": "fourways", "from": "1856", "approx": true, "event": "Honora keeps house for her brother", "confidence": "family memory" },
+  { "id": "birch-mill", "people": ["nils-birch"], "place": "fourways", "from": "1871-06", "event": "Nils raises his mill", "confidence": "published", "sources": ["notice-birch-1871"] },
+  { "id": "birch-ledger", "people": ["nils-birch", "michael-ash", "jacob-hazel"], "place": "fourways", "from": "1874-09", "event": "Nils grinds grain for Ash and Hazel", "confidence": "record", "sources": ["ledger-birch-1874"] },
+  { "id": "hazel-1880", "people": ["jacob-hazel", "ruth-hazel", "clara-hazel", "otto-hazel"], "place": "fourways", "from": "1880", "event": "The Hazels are counted at Fourways", "confidence": "record", "sources": ["census-hazel-1880"] },
+  { "id": "hazel-1900", "people": ["ruth-hazel", "otto-hazel"], "place": "fourways", "from": "1900", "event": "Ruth runs a boarding house", "confidence": "record", "sources": ["census-hazel-1900"] },
+  { "id": "rowan-crossing", "people": ["margaret-rowan", "elsie-rowan"], "place": "new-york", "from": "1923", "event": "Margaret and Elsie arrive from Glasgow", "confidence": "record", "sources": ["passenger-rowan-1923"] },
+  { "id": "rowan-trunk", "people": ["margaret-rowan"], "place": "fourways", "from": "1923", "event": "Margaret brings a sewing machine in her trunk", "confidence": "family account" },
+  { "id": "weddings", "people": ["walter-ash", "nora-birch", "frank-hazel", "elsie-rowan"], "place": "fourways", "from": "1946-05", "event": "Two weddings in one day", "confidence": "published", "sources": ["notices-1946"] },
+  { "id": "supper", "people": ["walter-ash", "nora-birch", "frank-hazel", "elsie-rowan"], "place": "fourways", "from": "1952-10", "event": "All four help at the church supper", "confidence": "published", "sources": ["supper-1952"] }
+]

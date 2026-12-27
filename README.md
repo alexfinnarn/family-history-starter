@@ -1,0 +1,67 @@
+# Family history starter kit
+
+A website that tells a family's story through its records. The words are on one side and the real documents are on the other, and every claim links to the page it rests on.
+
+It comes with a made-up family, the Ashes, Birches, Hazels and Rowans of Fourways, so you can see how everything works before you replace them with yours.
+
+## See it
+
+You need [Node](https://nodejs.org/) 22.23.4 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:4321. For search to work there, run `npm run build` once first.
+
+## Make it yours
+
+| What | Where |
+|---|---|
+| The title, your email address, the site's address, and who the family tree starts from | `family.config.ts` |
+| Your scans, clippings and photographs | `records/` |
+| People, places, sources and events | `archive/` |
+| The chapters | `chapters/` |
+| “How we found it”, and any other page | `pages/` |
+| How it all looks | `src/styles/base.css` for the colors and type, and the rest of `src/` |
+
+Start with one chapter. Delete the sample chapters, records and archive entries once you've seen how they fit together, and `tools/make-samples.mjs` with them. [Writing a chapter](docs/writing-a-chapter.md) covers every part you can use, and [Making a trailer or a short film](docs/making-a-film.md) is for when you want to put it on a screen.
+
+## Five chapters
+
+The sample has one chapter for each grandparent's line, and a fifth where all four meet. It's a good shape to start from, because it tells you who each chapter is about and where the story is going.
+
+The family tree follows the same shape. It starts from the four people in `family.config.ts`, goes back through their parents, and gives everyone who isn't living a page of their own.
+
+Five isn't a rule. The site takes any number of chapters, in the order you give them. If one line has only a document or two, tell it inside its neighbor's chapter. If one line has a lot, give it two.
+
+## What it holds to
+
+- **Every claim leads back to a record.** `<Source>` links the words in a sentence to the page they rest on.
+- **A guess never looks like a fact.** Each event says how sure you are, and each chapter ends by listing its guesses and the reason for each one.
+- **Say what you don't know.** Empty frames and the “Help fill the gaps” page ask relatives for exactly what's missing.
+- **Protect the living.** The build stops if someone marked `"living": true` has an exact date, if anything looks like a Social Security number, or if git is keeping a `.ged` file or anything in `private/`. It can't catch everything, so read before you publish.
+
+## Commands
+
+| To | Run |
+|---|---|
+| Preview while you write | `npm run dev` |
+| Check the archive and the code | `npm run check` |
+| Build the finished site into `dist/` | `npm run build` |
+| Test it in a browser, desktop and phone | `npm test` (run `npx playwright install chromium` once first) |
+
+## Publish it
+
+The site is plain files, so any web host will do. For GitHub Pages:
+
+1. Push the project to GitHub.
+2. In the repository's settings, under Pages, set the source to GitHub Actions.
+3. Put the site's address in `family.config.ts`, and push that change.
+
+Each push to `main` then checks, builds and publishes it. A site on GitHub Pages is usually public, even when its repository isn't. The kit asks search engines not to list it unless you change `searchEngines` in `family.config.ts`, but anyone with the address can read it.
+
+## License
+
+The code is [MIT](LICENSE). The typeface, Libre Caslon Text, is under the SIL Open Font License. Your family's words, photographs and records stay yours.

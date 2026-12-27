@@ -1,0 +1,49 @@
+{
+  "passengers-1848": {
+    "title": "Passenger list, Liverpool to New York, 1848",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1848-passenger-list.jpg", "caption": "Passenger list, 1848" }]
+  },
+  "deed-ash-1856": {
+    "title": "Deed, Samuel Orr to Michael Ash, 1856",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1856-ash-deed.jpg", "caption": "Deed book, page 112, 1856" }]
+  },
+  "notice-birch-1871": {
+    "title": "New Mill at Fourways, June 1871",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1871-birch-notice.jpg", "caption": "Newspaper notice, June 1871" }]
+  },
+  "ledger-birch-1874": {
+    "title": "Nils Birch’s mill ledger, 1874",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1874-birch-ledger.jpg", "caption": "Mill ledger, page 41, September 1874" }]
+  },
+  "census-hazel-1880": {
+    "title": "Census, Jacob and Ruth Hazel, 1880",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1880-hazel-census.jpg", "caption": "Census, Fourways Township, 1880" }]
+  },
+  "census-hazel-1900": {
+    "title": "Census, Ruth and Otto Hazel, 1900",
+    "citation": "Sample record, made up for the starter kit",
+    "note": "Indexed under “Hazle”.",
+    "files": [{ "path": "records/1900-hazel-census.jpg", "caption": "Census, Fourways Township, 1900" }]
+  },
+  "passenger-rowan-1923": {
+    "title": "Passenger list, Glasgow to New York, 1923",
+    "citation": "Sample record, made up for the starter kit",
+    "url": "https://example.com/",
+    "note": "Margaret Rowan, 26, a dressmaker, with her daughter Elsie, 2. She has eleven dollars. Asked who will meet her, she gives a cousin in Fourways."
+  },
+  "notices-1946": {
+    "title": "Two Weddings Saturday, May 1946",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1946-wedding-notices.jpg", "caption": "Wedding notices, May 1946" }]
+  },
+  "supper-1952": {
+    "title": "Church supper program, October 1952",
+    "citation": "Sample record, made up for the starter kit",
+    "files": [{ "path": "records/1952-supper-program.jpg", "caption": "Church supper program, October 1952" }]
+  }
+}

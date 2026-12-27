@@ -1,0 +1,19 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Chapter from '../../layouts/Chapter.astro';
+import { chapters } from '../../lib/chapters';
+import { PARTS } from '../../lib/parts';
+
+export function getStaticPaths() {
+  return chapters.map(chapter => ({ params: { id: chapter.id }, props: { chapter } }));
+}
+interface Props {
+  chapter: CollectionEntry<'chapters'>;
+}
+const { chapter } = Astro.props;
+const { Content } = await render(chapter);
+---
+
+<Chapter chapter={chapter}>
+  <Content components={PARTS} />
+</Chapter>

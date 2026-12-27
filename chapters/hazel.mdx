@@ -1,0 +1,46 @@
+---
+title: Ruth Hazel’s boarders
+years: 1880 to 1900
+order: 3
+line: The Hazel line
+description: The census finds Ruth twice. The second time she has a new spelling, a new birthplace and a house full of strangers.
+events: [hazel-1880, hazel-1900]
+guesses:
+  - claim: The Hazels came to Fourways between 1872 and 1874.
+    why: Clara was born in Pennsylvania about 1872, and Jacob is in the mill ledger in September 1874.
+    sources: [census-hazel-1880, ledger-birch-1874]
+  - claim: Ruth was born in Pennsylvania about 1850.
+    why: The 1880 census says so. The 1900 census makes her four years younger and gives Ohio. We trust the earlier one, because Jacob was there to answer too.
+    sources: [census-hazel-1880, census-hazel-1900]
+gaps:
+  - passage: “Boarding house”
+    want: What became of Jacob, and when.
+---
+
+<Scene title="Four Hazels and a boarder" people="jacob-hazel ruth-hazel clara-hazel otto-hazel" turn="The census, 1880">
+
+In 1880 <Source id="census-hazel-1880">Jacob Hazel is a teamster</Source> with a wife, two children, and one old man paying for a bed. Clara was born in Pennsylvania and Otto in Ohio, so the family moved between them.
+
+<Excerpt slot="show" source="census-hazel-1880" box={[60, 330, 1280, 480]} marks={[[84, 566, 1240, 150]]} words="Hazel, Clara, 8, at school, Pennsylvania. Hazel, Otto, 3, Ohio" />
+
+</Scene>
+
+<Scene title="“Boarding house”" people="ruth-hazel jacob-hazel" turn="The census, 1900">
+
+Twenty years later Jacob is gone, and Ruth <Source id="census-hazel-1900">has made the boarder into a business</Source>. The census taker spells her Hazle, which is why it took so long to find her.
+
+She was 30 last time. Now she is 46.
+
+<Excerpt slot="show" source="census-hazel-1900" box={[60, 330, 1280, 400]} marks={[[84, 410, 1000, 72]]} words="Hazle, Ruth, 46, boarding house, Ohio" />
+
+</Scene>
+
+<Scene title="The depot clerk" people="otto-hazel ruth-hazel frank-hazel" turn="The same page">
+
+Otto is 22 and works at the depot. His mother’s boarders come in on his trains.
+
+His son Frank comes back in [the last chapter](/chapters/fourways/).
+
+<Excerpt slot="show" source="census-hazel-1900" box={[60, 480, 1280, 240]} marks={[[84, 488, 1000, 72]]} words="Hazle, Otto, 22, depot clerk, Ohio" label="The next line down" />
+
+</Scene>

@@ -1,0 +1,95 @@
+---
+import { getEntries, type CollectionEntry } from 'astro:content';
+import Fact from './Fact.astro';
+import Origins from './Origins.astro';
+import Wall from './Wall.astro';
+
+interface Props {
+  chapter: CollectionEntry<'chapters'>;
+}
+const { events, guesses } = Astro.props.chapter.data;
+
+type Cited = CollectionEntry<'sources'>['data'];
+const cite = async (refs: (typeof guesses)[number]['sources']): Promise<Cited[]> => (await getEntries(refs)).map(s => s.data);
+
+const facts = await getEntries(events);
+const worked = await Promise.all(guesses.map(async g => ({ ...g, from: await cite(g.sources) })));
+---
+
+<section class="ledger" aria-labelledby="how">
+  <h2 id="how">How we know</h2>
+  <p>
+    Old fire insurance maps colored each building by what it was made of, so an insurer could see how sturdy it was.
+    We’ve done the same with our facts, and linked each one to where we found it.
+  </p>
+  <ul class="key">
+    <li><Wall of="brick" />Brick: written in a record or published notice</li>
+    <li><Wall of="frame" />Frame: the family’s own account</li>
+    <li><Wall of="open" />Outline only: memory, or something we worked out</li>
+  </ul>
+  <ul class="facts">
+    {facts.map(event => <Fact event={event} />)}
+    {
+      worked.map(({ claim, why, from }) => (
+        <li>
+          <Wall of="open" />
+          <div>
+            <span class="evidence">Unconfirmed</span><span class="sr-only">: </span><strong>{claim}</strong>
+            <p>{why}</p>
+            <Origins of={from} />
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .evidence {
+    display: block;
+    font-size: 0.85em;
+    font-style: italic;
+  }
+  .ledger {
+    padding-block: 3rem 5rem;
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.4em;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  h2::before {
+    content: '';
+    display: block;
+    width: 8rem;
+    margin: 0 auto 1.75rem;
+    border-top: 3px solid;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .key li,
+  .facts li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.9rem;
+  }
+  .key {
+    margin-block: 1.5rem;
+    padding-block: 1rem;
+    border-block: 1.5px solid var(--ink);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .facts {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .facts p {
+    margin: 0.15rem 0 0;
+  }
+</style>

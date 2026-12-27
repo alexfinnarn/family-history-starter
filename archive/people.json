@@ -1,0 +1,17 @@
+{
+  "michael-ash": { "name": "Michael Ash", "born": "1829", "died": "1901" },
+  "honora-ash": { "name": "Honora Ash", "relation": "Michael’s sister", "born": "1831" },
+  "daniel-ash": { "name": "Daniel Ash", "parents": ["michael-ash"], "born": "1857", "died": "1930" },
+  "thomas-ash": { "name": "Thomas Ash", "parents": ["daniel-ash"], "born": "1888", "died": "1961" },
+  "walter-ash": { "name": "Walter Ash", "parents": ["thomas-ash"], "spouses": ["nora-birch"], "born": "1920", "died": "1994" },
+  "nils-birch": { "name": "Nils Birch", "born": "1840", "died": "1912" },
+  "august-birch": { "name": "August Birch", "parents": ["nils-birch"], "born": "1879", "died": "1955" },
+  "nora-birch": { "name": "Nora (Birch) Ash", "parents": ["august-birch"], "born": "1922", "died": "2003" },
+  "jacob-hazel": { "name": "Jacob Hazel", "spouses": ["ruth-hazel"], "born": "1846" },
+  "ruth-hazel": { "name": "Ruth Hazel", "born": "1850" },
+  "clara-hazel": { "name": "Clara Hazel", "parents": ["jacob-hazel", "ruth-hazel"], "born": "1872" },
+  "otto-hazel": { "name": "Otto Hazel", "parents": ["jacob-hazel", "ruth-hazel"], "born": "1877", "died": "1949" },
+  "frank-hazel": { "name": "Frank Hazel", "parents": ["otto-hazel"], "spouses": ["elsie-rowan"], "born": "1918", "died": "1987" },
+  "margaret-rowan": { "name": "Margaret Rowan", "born": "1897", "died": "1968" },
+  "elsie-rowan": { "name": "Elsie (Rowan) Hazel", "parents": ["margaret-rowan"], "born": "1921", "died": "2010" }
+}

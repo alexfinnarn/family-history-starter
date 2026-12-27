@@ -1,0 +1,22 @@
+---
+// Words in the story that link to what they rest on. If the page is saved it opens here, and
+// otherwise the link goes to the archive that holds it.
+import { openPage, pageOf } from '../lib/scans';
+
+interface Props {
+  /** An id from archive/sources.json. */
+  id: string;
+  /** The page to open, when the source has several: one of its files, without records/ or .jpg. */
+  page?: string;
+  /** The label of one of the source's extra links, to go there instead. */
+  link?: string;
+}
+const { id, page, link } = Astro.props;
+const { source, image } = await pageOf(id, page);
+const extra = source.links.find(({ label }) => label === link);
+if (link && !extra) throw new Error(`“${id}” has no extra link called “${link}”.`);
+if (!extra && !image && !source.url) throw new Error(`“${id}” has no page or link to open.`);
+const open = extra ? { href: extra.url } : image ? openPage(image, source.title, source.url) : { href: source.url };
+---
+
+<a class="source" title={extra?.label ?? source.title} {...open}><slot /></a>

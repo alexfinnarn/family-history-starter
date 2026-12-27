@@ -1,0 +1,86 @@
+---
+// The side of the page that holds what a passage is about. src/scripts/stage.ts moves each
+// passage's pictures here. Until it runs, they stay in the story, under the words.
+---
+
+<div class="stage" id="stage"></div>
+
+<style is:global>
+  .stage {
+    display: none;
+    container-type: size;
+    overflow: hidden;
+  }
+  .has-stage .stage {
+    display: block;
+  }
+  .stage .pane {
+    --pad: 2rem;
+    /* What's left for a picture once its caption is in. */
+    --under: 6rem;
+    --count: 1;
+    --room: calc((100cqh - 2 * var(--pad)) / var(--count) - var(--under));
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    grid-template-columns: minmax(0, 40rem);
+    justify-content: center;
+    padding: var(--pad);
+    overflow: hidden;
+    background: var(--grain) var(--sheet);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s, visibility 0s 0.5s;
+  }
+  .stage .pane[data-shown] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s;
+  }
+  .stage .show {
+    container-type: inline-size;
+  }
+  .stage .show > * + * {
+    margin-top: 1.5rem;
+  }
+  /* Two pictures share the height. */
+  .stage .pane:has(.show > :nth-child(2)) {
+    --count: 2;
+  }
+  @media (width < 60rem) {
+    .stage .pane {
+      --pad: 1.25rem;
+    }
+  }
+  @media (width < 60rem) and (height < 30rem) {
+    .stage .pane {
+      --pad: 0.75rem;
+      --under: 3.25rem;
+      --count: 1 !important;
+    }
+    .stage .pane figcaption {
+      font-size: 0.85rem;
+    }
+    /* Side by side, since there's no height to stack things. */
+    .stage .show:has(> :nth-child(2)) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .stage .show > * + * {
+      margin-top: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage .pane,
+    .stage .pane[data-shown] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/stage';
+</script>

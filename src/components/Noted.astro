@@ -1,0 +1,102 @@
+---
+// What you wrote down from a record you've read but can't show, such as a page whose archive
+// doesn't let you repost it. The words are the source's own note in the archive, under a line
+// that says they're yours, so nobody takes them for the record's. Once the source lists a
+// file in archive/sources.json, the page itself is shown here instead.
+import { Image } from 'astro:assets';
+import { openPage, pageOf } from '../lib/scans';
+
+interface Props {
+  /** An id from sources.json. */
+  source: string;
+  title: string;
+}
+const { source, title } = Astro.props;
+const { source: entry, image } = await pageOf(source);
+const { url, note, citation } = entry;
+const open = image && openPage(image, entry.title, url);
+if (!image && !(note && url)) throw new Error(`“${source}” has no page to show, and no note and link to show instead.`);
+---
+
+{
+  image ? (
+    <figure class="noted">
+      <a class="saved" {...open}>
+        <Image src={image} width={1200} alt={`Scan: ${entry.title}`} />
+      </a>
+      <figcaption>
+        {title}. <a {...open} aria-label={`See the whole page: ${title}`}>See the whole page</a>
+      </figcaption>
+    </figure>
+  ) : (
+    <figure class="noted" data-noted={source}>
+      <div class="notes">
+        <strong>{title}</strong>
+        <p>{note}</p>
+      </div>
+      <figcaption>
+        Our notes, not the record’s own words. {citation && `${citation}. `}
+        <a href={url} aria-label={`See the original: ${title}`}>See the original</a>
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .noted {
+    margin: 0;
+    text-align: center;
+  }
+  .notes {
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: 1.1rem 1.5rem 1.2rem;
+    background: rgb(var(--shade) / 0.07);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .notes p {
+    margin: 0.35rem 0 0;
+    text-align: center;
+    text-indent: 0;
+    hyphens: none;
+  }
+  figcaption {
+    max-width: 32rem;
+    margin: 0.5rem auto 0;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .saved {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    border: 1.5px solid var(--ink);
+  }
+  .saved :global(img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: var(--room, 80vh);
+  }
+  /* A small upright phone, where long notes share the screen with a page. */
+  @media (width < 60rem) and (height >= 30rem) and (height < 42rem) {
+    .notes {
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+    figcaption {
+      font-size: 0.9rem;
+    }
+  }
+  @media (width < 60rem) and (height < 30rem) {
+    .notes {
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+  }
+</style>

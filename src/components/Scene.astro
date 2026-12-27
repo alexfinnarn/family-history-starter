@@ -1,0 +1,106 @@
+---
+import { slug } from '../lib/site';
+
+// One passage of a chapter: its words, and what to look at beside them. Anything inside it
+// with slot="show" goes on the stage. Its heading has an id so search can find the passage.
+interface Props {
+  title: string;
+  /** Who it names: their ids from archive/people.json, with a space between. The family tree links
+   *  here from their pages. src/lib/family.ts reads this from the chapter's text. */
+  people?: string;
+  /** What the picture after this passage is, printed at the foot of the page on a phone. */
+  turn?: string;
+}
+const { title, turn } = Astro.props;
+---
+
+<section class="scene" id={slug(title)}>
+  <h2 id={`${slug(title)}-title`}>{title}</h2>
+  <slot />
+  {Astro.slots.has('show') && <div class="show" data-pagefind-ignore><slot name="show" /></div>}
+  {
+    turn && (
+      <p class="turn" aria-hidden="true" data-pagefind-ignore>
+        {turn}
+        <svg viewBox="0 0 12 18"><path d="M6 0v16M1 11l5 5.5 5-5.5" /></svg>
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .scene {
+    padding-block: 3rem;
+  }
+  /* A short rule and a centered heading. */
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.4em;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  h2::before {
+    content: '';
+    display: block;
+    width: 8rem;
+    margin: 0 auto 1.75rem;
+    border-top: 3px solid;
+  }
+  /* Without the stage, the pictures stay in the story. */
+  .show {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  /* Paragraphs run on with an indent, not a gap, and fill the column where it's wide
+     enough to do that without holes. */
+  .scene :global(p) {
+    margin: 0;
+    text-indent: 1.6em;
+  }
+  @media (min-width: 34rem) {
+    .scene :global(p) {
+      text-align: justify;
+      hyphens: auto;
+      hyphenate-limit-chars: 7 3 3;
+      text-wrap: wrap;
+    }
+  }
+  /* Old books set the next page's first word at the foot of this one, so a reader turning
+     over knew what was coming. This does that for the picture on a phone. */
+  .turn {
+    display: none;
+  }
+  @media (width < 60rem) {
+    :global(.has-stage) .scene:has(.turn) {
+      padding-bottom: 6rem;
+    }
+    :global(.has-stage) .scene .turn {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.05rem;
+      font-style: italic;
+      line-height: 1.25;
+      text-indent: 0;
+      pointer-events: none;
+    }
+    .turn svg {
+      flex: none;
+      width: 0.75rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+  }
+  @media (min-width: 60rem) {
+    :global(.has-stage) .scene {
+      min-height: 88vh;
+      display: flow-root;
+    }
+  }
+</style>

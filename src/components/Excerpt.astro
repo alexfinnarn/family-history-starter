@@ -1,0 +1,79 @@
+---
+// Part of a saved page, with the words that matter marked. It opens the whole page.
+// Boxes are x, y, width, height in the scan's own pixels, which any image editor will show you.
+import { Image } from 'astro:assets';
+import { openPage, pageOf } from '../lib/scans';
+
+type Box = [x: number, y: number, width: number, height: number];
+interface Props {
+  /** An id from archive/sources.json. */
+  source: string;
+  /** The page to cut from, when the source has several: one of its files, without records/ or .jpg. */
+  page?: string;
+  /** The part to show. Without it, the whole page. */
+  box?: Box;
+  /** What to mark. One phrase is best. */
+  marks?: Box[];
+  /** What this part says, for anyone who can't see it. */
+  words: string;
+  /** Under the picture. Without it, the caption of the saved page. */
+  label?: string;
+}
+const { source: id, page, box, marks = [], words, label } = Astro.props;
+const { source, file, image } = await pageOf(id, page);
+if (!file || !image) throw new Error(`“${id}” has no page saved in records/, so there is nothing to cut an excerpt from.`);
+const [x, y, w, h] = box ?? [0, 0, image.width, image.height];
+const inside = ([bx, by, bw, bh]: Box, [ox, oy, ow, oh]: Box) => bx >= ox && by >= oy && bx + bw <= ox + ow && by + bh <= oy + oh;
+if (!inside([x, y, w, h], [0, 0, image.width, image.height])) throw new Error(`The box ${[x, y, w, h]} runs off “${file.path}”, which is ${image.width} × ${image.height}.`);
+for (const mark of marks) if (!inside(mark, [x, y, w, h])) throw new Error(`The mark ${mark} on “${file.path}” is outside the part being shown, ${[x, y, w, h]}.`);
+const pct = (n: number) => `${n * 100}%`;
+const open = openPage(image, source.title, source.url);
+---
+
+<figure class="excerpt">
+  <a class="crop" {...open} style={`--shape: ${w / h}`}>
+    <Image
+      src={image}
+      width={Math.min(image.width, 2000)}
+      alt={`${file.caption}: ${words}`}
+      style={`width:${pct(image.width / w)};left:${pct(-x / w)};top:${pct(-y / h)}`}
+    />
+    {
+      marks.map(([mx, my, mw, mh]) => (
+        <i class="mark" style={`left:${pct((mx - x) / w)};top:${pct((my - y) / h)};width:${pct(mw / w)};height:${pct(mh / h)}`} />
+      ))
+    }
+  </a>
+  <figcaption>
+    {label ?? file.caption}. <a {...open} aria-label={`See the whole page: ${label ?? file.caption}`}>See the whole page</a>
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+    text-align: center;
+  }
+  .crop {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    /* Never taller than the stage has room for. */
+    width: min(100%, var(--room, 100rem) * var(--shape));
+    aspect-ratio: var(--shape);
+    margin-inline: auto;
+    /* Not a border, which would take its width from the picture and shift the marks. */
+    box-shadow: 0 0 0 1.5px var(--ink);
+    background: var(--sheet);
+  }
+  .crop img {
+    position: absolute;
+    max-width: none;
+    height: auto;
+  }
+  .mark {
+    position: absolute;
+    background: var(--frame);
+    mix-blend-mode: multiply;
+  }
+</style>

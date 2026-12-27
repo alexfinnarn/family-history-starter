@@ -1,0 +1,46 @@
+---
+// Where a fact was found: each source by name. Saved scans open here in the viewer, with a
+// link on to the archive that holds them; otherwise it links to the archive.
+import type { CollectionEntry } from 'astro:content';
+import { openPage, scan } from '../lib/scans';
+
+interface Props {
+  of: CollectionEntry<'sources'>['data'][];
+}
+const { of } = Astro.props;
+const sources = await Promise.all(
+  of.map(async ({ title, url, links, files }) => {
+    const image = await scan(files[0]?.path);
+    return { title, link: image ? openPage(image, title, url) : url && { href: url }, links };
+  }),
+);
+---
+
+{
+  sources.length > 0 && (
+    <ul class="origins" aria-label="Sources">
+      {sources.map(({ title, link, links }) => (
+        <li>
+          {'From '}
+          {link ? <a {...link}>{title}</a> : title}
+          {links.map(extra => (
+            <>
+              {' · '}
+              <a href={extra.url} aria-label={`${extra.label} (${title})`}>{extra.label}</a>
+            </>
+          ))}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
