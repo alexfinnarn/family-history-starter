@@ -10,6 +10,8 @@ Project workflows live in `.agents/skills/` (`.claude/skills` symlinks there):
 - **Writing a chapter:** [`.agents/skills/family-chapter/SKILL.md`](.agents/skills/family-chapter/SKILL.md) — turning verified records into a chapter in `chapters/`.
 - **Research & verification:** [`.agents/skills/family-research/SKILL.md`](.agents/skills/family-research/SKILL.md) — finding primary records, checking sources before citing them, and promoting facts into `archive/`.
 
+Start with `npm start` and [the first record guide](docs/first-record.md). Keep raw files private and uncertain profile matches out of the public archive. Never override reset protection.
+
 ## Layout
 
 - `family.config.ts` — site title, description, contact email, public address, optional repo link, scope, tree starting people, and search-engine setting.

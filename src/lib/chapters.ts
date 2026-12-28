@@ -24,6 +24,7 @@ for (const { id, body, data } of chapters) {
   const scenes = scenesOf(body ?? '');
   const seen = new Map<string, string>();
   for (const scene of scenes) {
+    if (!scene.slug) throw new Error(`${id}: passage titles need a letter or number.`);
     if (seen.has(scene.slug)) {
       throw new Error(`“${id}” has two passages with the same address (#${scene.slug}): “${seen.get(scene.slug)}” and “${scene.title}”.`);
     }

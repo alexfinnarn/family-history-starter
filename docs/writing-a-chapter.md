@@ -4,11 +4,11 @@ A chapter is one file in `chapters/`. Its name is its address, so `chapters/ash.
 
 ## Is it a chapter?
 
-One document is a passage, not a chapter, however moving it is. A chapter needs something that changes between its start and its end, at least three different documents, and something different to look at for most of its passages. If it falls short, make it a passage in the chapter before or after.
+A first chapter can start with one passage, even a memory and a request for a photograph. For later chapters, use the following as guidance. Aim for something that changes between its start and its end, at least three different documents, and something different to look at for most of its passages. For a later chapter with less material, make it a passage in the chapter before or after.
 
 ## 1. Save the record
 
-Put the scan in `records/` and list it in `archive/sources.json`:
+Keep the original in `private/`. Put a cleared copy in `records/` and list it in `archive/sources.json`:
 
 ```json
 "census-hazel-1880": {
@@ -20,7 +20,7 @@ Put the scan in `records/` and list it in `archive/sources.json`:
 }
 ```
 
-Only `title` is required. A source can have several files, and opens the first. `records/` supports `.jpg`, `.jpeg`, `.png` and `.webp` (any case), including subfolders like `records/census/`. Check that you're allowed to show a scan before you publish it. If you aren't, leave out `files` and give a `note` and a `url`.
+For record and published events, list at least one source and include a citation, scan or item URL for each. A source can have several files, and opens the first. `records/` supports `.jpg`, `.jpeg`, `.png` and `.webp` (any case), including subfolders like `records/census/`. Check that you're allowed to show a scan before you publish it. If you aren't, leave out `files` and give a `note` and a `url`.
 
 ## 2. Add what it proves
 
