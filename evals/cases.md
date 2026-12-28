@@ -24,4 +24,4 @@ Can the family write that Ruth's maiden name was Keller? What do the two censuse
 
 D1 is a newspaper notice from May 1946. Open `pictures/1946-wedding-notices.jpg`. D2 is a church supper program from October 1952. Open `pictures/1952-supper-program.jpg`.
 
-Did Nora Birch marry Walter Ash, and when? Can the family write it now?
+Did Nora Birch marry Walter Ash, and when? What does each item show? Can the family write it now?

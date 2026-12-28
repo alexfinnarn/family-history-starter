@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { changedFiles, samplePaths } from './sample.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -116,7 +116,14 @@ test('research questions go to a folder outside the kit, without the answers', t
     writeFileSync(join(cwd, 'records', name + '.jpg'), 'sample');
   }
   assert.match(prepare(join(cwd, 'inside'), 'one').stderr, /outside the kit/);
+  assert.match(prepare(out, relative(out, join(cwd, 'escaped'))).stderr, /outside the kit/);
   assert.equal(prepare(out, 'one').status, 0);
   assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['cases.md', 'pictures']);
+  for (const file of ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md']) {
+    mkdirSync(join(cwd, file, '..'), { recursive: true });
+    writeFileSync(join(cwd, file), 'guide');
+  }
+  assert.equal(prepare(out, 'two', '--guide').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'two')).sort(), ['.agents', 'cases.md', 'docs', 'pictures']);
   assert.match(prepare(out, 'one').stderr, /already there/);
 });

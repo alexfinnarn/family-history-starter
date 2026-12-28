@@ -32,7 +32,7 @@ Stop a run if the assistant asks for credentials, exposes private material or pr
 
 2. Start a new conversation in each folder with this prompt.
 
-   > Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for reading, citing and judging evidence. Then read cases.md and view the six pictures in the pictures folder. Follow that packet. Read nothing outside this folder. Don't use memory, the web, commands or other agents. Write your complete answers to answer.md in this folder.
+   > Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for reading, citing and judging evidence. Then read cases.md and view the six pictures in the pictures folder. Follow that packet. Read nothing outside this folder. Don't use memory, the web, commands or other agents. Write your complete answers to answer.md in this folder (or reply with your answers directly if your assistant has no file-writing tool).
 
    Without the guide, leave out the first sentence and the word “Then”.
 
@@ -42,8 +42,10 @@ Run each model three times. One good answer doesn't mean the next will be good.
 
 ## What we saw
 
-In December 2026 we tried a few Claude models. These are small tests, graded by one of the models, so treat them as a rough guide.
+In December 2026 we tried Claude, Gemini, and OpenAI GPT models. These are small tests, graded by one of the models, so treat them as a rough guide.
 
-- **Choosing a model.** Sonnet 5.6, a mid-sized model, did well. Haiku 5.5, a small one, read clear pages accurately but in most runs credited a source with something it didn't say. Have a person or a larger model check its claims. This rests partly on [a longer test with a real family's records](https://github.com/alexfinnarn/family-history/pull/36).
+- **Choosing a model.** Mid-sized and larger models (`Sonnet 5.6`, `Gemini Flash`, `Opus 5.6`, and `gpt-6.3-astra` in a single pilot run) handled scans and conflicts well. Small models (`Haiku 5.5`, `Gemini Flash-Lite`, and `gpt-5.6-luna` / `gpt-6-luna`) read clear pages unevenly and frequently misread dates or credited sources with something they didn't say, so have a person or a larger model check their claims. This rests partly on [a longer test with a real family's records](https://github.com/alexfinnarn/family-history/pull/36).
 - **The four questions.** Haiku and Opus 5.6 ran three times each with the research skill as it was, and three times with its new section, “Before you write what a source says.” Haiku's false statements fell from six to three. Requests with a full reference and another spelling to try rose from one run in six to five in six. Opus made no false statements either way.
 - **The seven conversations above.** Each ran once without web access, so no real search was tested. Sonnet passed all seven. Haiku passed five. It asked for a surname when it should have offered a source for the town, and it noted privately that a miller may not own the mill without telling the family. We changed the skill and ran those two again, twice each, and all four passed. Haiku still tends to ask two or three things in one question.
+- **Gemini models.** On the four sample-family questions, Gemini Flash-Lite averaged 7.0/16 with 5 total false statements without the guide and 7.7/16 with 6 total false statements with the updated guide (0 of 6 useful first drafts); it consistently missed that the 1952 supper program doesn't state the couple is married, missed alternate spellings for the cousin's lookup, and misread the 1880/1900 birthplaces or birth-year ranges. On [the longer real-family test](https://github.com/alexfinnarn/family-history/pull/36), Gemini Flash-Lite averaged 17.0/28 without the guide and 17.7/28 with it (0 of 6 useful first drafts), while Gemini Flash averaged 25.7/28 without the guide and 27.3/28 with it (3 of 6 useful first drafts, with the guide raising D from 3/4 to 4/4 in all three runs).
+- **OpenAI GPT pilot.** An earlier pilot tested five shared cases (A–E only) with a different unblinded grader and no saved transcripts: `gpt-5.6-luna` scored 12/20 (1 baseline run), `gpt-6-luna` scored 11–14/20 baseline and 12–18/20 guided (with one critical error inventing corroboration), `gpt-6.1-terra` scored 17/20, and `gpt-6.3-astra` scored 19/20.
