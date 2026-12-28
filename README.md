@@ -82,4 +82,4 @@ The code is [MIT](LICENSE). The typeface, Libre Caslon Text, is under the SIL Op
 
 ## Evaluation
 
-Run `npm run eval` to check evidence coverage. [Evaluations](docs/evaluations.md) also has optional tests of the AI model you plan to use, and what we saw when we tried some.
+Run `npm run eval` to check evidence coverage and see how much is known about each line of the family. [Evaluations](docs/evaluations.md) also has optional tests of the AI model you plan to use, and what we saw when we tried some.

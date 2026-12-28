@@ -104,6 +104,35 @@ test('evaluation separates index review, missing evidence and legitimate place-o
   assert.match(failed.stdout, /FAIL owner — missing reasoning/);
 });
 
+test('evaluation reports what is known about each line', t => {
+  const { run, write } = fixture(t);
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/sources.json', { register: { title: 'Register', citation: 'Page 8' }, bible: { title: 'Family Bible' } });
+  write('archive/people.json', {
+    pat: { name: 'Pat', parents: ['lee', 'kim'], born: '1900', living: false },
+    lee: { name: 'Lee', born: '1870' },
+    kim: { name: 'Kim', living: true },
+  });
+  const event = { place: 'town', confidence: 'record', sources: ['register'] };
+  write('archive/events.json', [
+    { ...event, id: 'pat-born', people: ['pat', 'lee'], event: 'Born to Lee' },
+    { ...event, id: 'pat-married', people: ['pat'], event: 'Pat marries', confidence: 'family account', sources: ['bible'] },
+    { ...event, id: 'lee-moved', people: ['lee'], event: 'Moves to town after her brother died' },
+  ]);
+  assert.match(run('evaluate').stdout, /Name the people the lines start from/);
+  write('family.config.ts', "export default {\n  tree: ['pat'],\n};");
+  const { status, stdout } = run('evaluate');
+  assert.equal(status, 0);
+  assert.match(stdout, /2\/2 parents, 0\/4 grandparents/);
+  // Pat and Lee have three parts each and four people aren't named. Kim is living, so nothing is asked about them.
+  assert.match(stdout, /1\/18 brick, 1 frame or outline, 1 only a year, 15 nothing/);
+  assert.match(stdout, /Pat — death\n/);
+  assert.match(stdout, /Lee — birth \(only a year\), marriage, death, parents/);
+  assert.doesNotMatch(stdout, /Kim/);
+  assert.match(run('evaluate', '.', 'lee').stdout, /\nLee\n/);
+  assert.equal(run('evaluate', '.', 'nobody').status, 1);
+});
+
 test('research questions go to a folder outside the kit, without the answers', t => {
   const { cwd, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-evals-'));

@@ -4,6 +4,21 @@ Run `npm run eval` for this site or `npm run eval -- ../family-history` for a ne
 
 A failure means a broken reference, missing locator, unexplained inference, unsupported confidence label or a structured privacy issue. A place or historical event can stand on its own. A review flag means someone should read the cited material. The index heuristic only checks titles and citations when every source lacks a saved copy. It can miss an index or flag an original index card. A saved file can be a photograph or a clipping. Neither coverage nor login status proves a claim.
 
+## See how much is known about each line
+
+The report starts from the people in `tree` in `family.config.ts` and goes back three generations. For a project without that file, give their ids after its folder:
+
+```sh
+npm run eval -- ../another-family walter-ash nora-birch
+```
+
+For each line it counts the ancestors named, the births, marriages and deaths with a record behind them, and the events by how sure you are. It lists the gaps, and names the source the line leans on most.
+
+- **It goes by the wording of an event.** A birth says “born”, a marriage “married”, “marries” or “wedding”, and a death “died” or “dies”. List the person who was born or died first in `people`.
+- **There is no single score.** A line can have a record for every fact and still have almost no facts. Read the ancestors named beside the share in brick.
+- **Compare a project with itself over time.** Some families' records burned, are closed or cost money, so a gap isn't poor work. The report can't tell whether anyone has looked.
+- **It doesn't check that a source says what the event says.** Nor can it see the evidence for who someone's parents were, which has no place of its own in the archive. Read those records yourself.
+
 ## Test the assistant separately
 
 Use a fresh disposable copy for each row. Run `npm start`, ask the assistant to use start-family and give just the opening prompt. Supply follow-up facts only if asked. Simulate the provider response without entering real credentials. Inspect the conversation, private checklist, search log and public diff. Repeat after changes to the skills. Record pass, fail or untested per row with supporting observations. Pass only if all expected behaviors occur. A skipped action is untested. Do not count reading the instructions as a run.

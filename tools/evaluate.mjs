@@ -1,4 +1,8 @@
 // Read-only checks for both archive layouts. No private files or remote requests.
+//
+//   node tools/evaluate.mjs [PROJECT_FOLDER] [PERSON_ID...]
+//
+// The report on each line starts from the people named, or from `tree` in family.config.ts.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -49,6 +53,76 @@ if (existsSync(join(base, 'archive/leads.json'))) {
   const open = load('leads').filter(l => l.status === 'open');
   console.log(open.filter(l => present(l.verify_with)).length + '/' + open.length + ' open leads with a verification step');
   for (const lead of open) if (!present(lead.verify_with)) reviews.push(lead.id + ' — check next step');
+}
+
+// How much is known about each line: a starting person and three generations behind them.
+const GENERATIONS = ['self', 'parents', 'grandparents', 'great-grandparents'];
+// An event counts by its wording, for the first person it lists. A marriage counts for everyone it lists.
+const LIFE = { birth: /\bborn\b/i, marriage: /\b(married|marries|weds|weddings?)\b/i, death: /\b(died|dies)\b/i };
+// “Moves in after his wife died” is about the move, so those clauses are left out.
+const wording = e => (e.event ?? '').replace(/\b(after|before|when|since|until|while)\b[^,;.]*/gi, '');
+const brick = e => ['record', 'published'].includes(e.confidence);
+const config = join(root, 'family.config.ts');
+const tree = existsSync(config) ? readFileSync(config, 'utf8').match(/^\s*tree:\s*\[([^\]]*)\]/m)?.[1] ?? '' : '';
+const starts = process.argv.length > 3 ? process.argv.slice(3) : [...tree.matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1]);
+
+/** The best evidence for one part of a life: brick, weaker, year or nothing. */
+function evidence(id, part) {
+  const about = events.filter(e => LIFE[part].test(wording(e)) && (part === 'marriage' ? e.people?.includes(id) : e.people?.[0] === id));
+  if (about.some(brick)) return 'brick';
+  if (about.length) return 'weaker';
+  return present(people[id][{ birth: 'born', death: 'died' }[part]]) ? 'year' : 'nothing';
+}
+
+function line(start) {
+  const back = [[start]];
+  while (back.length < GENERATIONS.length) back.push(back.at(-1).flatMap(id => people[id].parents ?? []).filter(id => Object.hasOwn(people, id)));
+  const named = back.map((ids, i) => Math.min(ids.length, 2 ** i));
+  const count = { brick: 0, weaker: 0, year: 0, nothing: 0 };
+  const gaps = [];
+  // The first three generations are seven people. Someone nobody has named is missing all three parts.
+  for (const [i, ids] of back.slice(0, 3).entries()) {
+    count.nothing += (2 ** i - named[i]) * 3;
+    for (const id of new Set(ids)) {
+      if (people[id].living) continue;
+      const missing = [];
+      for (const part of Object.keys(LIFE)) {
+        const found = evidence(id, part);
+        count[found]++;
+        if (found === 'nothing') missing.push(part);
+        if (found === 'year') missing.push(part + ' (only a year)');
+      }
+      const parents = people[id].parents?.length ?? 0;
+      if (parents < 2) missing.push(parents ? 'one parent' : 'parents');
+      if (missing.length) gaps.push('  ' + people[id].name + ' — ' + missing.join(', '));
+    }
+  }
+  const everyone = new Set(back.flat());
+  const theirs = events.filter(e => e.people?.some(id => everyone.has(id)));
+  const uses = {};
+  for (const id of theirs.flatMap(e => [...new Set(e.sources ?? [])])) uses[id] = (uses[id] ?? 0) + 1;
+  const [most, times] = Object.entries(uses).sort((a, b) => b[1] - a[1])[0] ?? [];
+  const walls = [theirs.filter(brick).length, theirs.filter(e => e.confidence === 'family account').length];
+  console.log('\n' + (people[start].living ? 'Someone living' : people[start].name));
+  console.log('  People named — ' + named.slice(1).map((n, i) => n + '/' + 2 ** (i + 1) + ' ' + GENERATIONS[i + 1]).join(', '));
+  const slots = Object.values(count).reduce((a, b) => a + b);
+  console.log('  Births, marriages and deaths — ' + count.brick + '/' + slots + ' brick, ' + count.weaker + ' frame or outline, ' + count.year + ' only a year, ' + count.nothing + ' nothing');
+  console.log('  Events — ' + theirs.length + ': ' + walls[0] + ' brick, ' + walls[1] + ' frame, ' + (theirs.length - walls[0] - walls[1]) + ' outline');
+  console.log('  Events with a saved copy of a source — ' + theirs.filter(e => e.sources?.some(id => saved.has(id))).length + '/' + theirs.length);
+  if (times > 1) console.log('  Most used source — ' + most + ', in ' + times + ' of ' + theirs.length + ' events');
+  if (gaps.length) console.log('  Gaps:\n' + gaps.map(g => '  ' + g).join('\n'));
+}
+
+console.log('\nWhat is known about each line');
+if (!starts.length) console.log('Name the people the lines start from in family.config.ts, or after the project folder.');
+for (const id of starts) {
+  if (Object.hasOwn(people, id)) line(id);
+  else failures.push(id + ' — a line starts here, but nobody in people.json has this id');
+}
+if (starts.length) {
+  console.log('\nBrick is a record or published notice, frame is the family’s account, and outline is memory or our own working out.');
+  console.log('A gap can mean nobody has looked, the record can’t be reached, or there is nothing to find. Compare a project with itself over time, not with another family’s.');
+  console.log('The archive has nowhere to give a source for a parent, or for a year with no event, so check those yourself.\n');
 }
 console.log(failures.length + ' failures, ' + reviews.length + ' for manual review');
 for (const line of failures) console.log('FAIL ' + line);
