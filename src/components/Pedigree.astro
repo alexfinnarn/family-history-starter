@@ -5,9 +5,11 @@ import { parentsOf, storyOf, type Person } from '../lib/family';
 
 interface Props {
   person: Person;
+  seen?: Set<string>;
 }
-const { person } = Astro.props;
-const parents = parentsOf(person);
+const { person, seen = new Set<string>() } = Astro.props;
+const nextSeen = new Set([...seen, person.id]);
+const parents = parentsOf(person).filter(p => !nextSeen.has(p.id));
 ---
 
 <li class="person">
@@ -15,7 +17,7 @@ const parents = parentsOf(person);
     <span>{person.name}</span>
     {person.years && <small>{person.years}</small>}
   </a>
-  {parents.length > 0 && <ul aria-label={`Parents of ${person.name}`}>{parents.map(parent => <Astro.self person={parent} />)}</ul>}
+  {parents.length > 0 && <ul aria-label={`Parents of ${person.name}`}>{parents.map(parent => <Astro.self person={parent} seen={nextSeen} />)}</ul>}
 </li>
 
 <style>

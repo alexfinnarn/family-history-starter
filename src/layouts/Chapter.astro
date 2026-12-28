@@ -127,7 +127,7 @@ const people = peopleIn(chapter.id);
       background: var(--grain) var(--sheet);
       pointer-events: auto;
     }
-    :global(.has-stage) .story > :global(.scene) {
+    :global(.has-stage) .story > :global(.scene[data-has-show]) {
       display: grid;
       align-content: center;
       min-height: calc(100svh + 106lvh); /* The extra covers the picture until it has changed. */
@@ -139,7 +139,7 @@ const people = peopleIn(chapter.id);
     }
     /* The page behind the words. It also stops taps reaching the picture it covers. Its foot
        curls and drops a shadow, so it reads as a page lifting off the picture under it. */
-    :global(.has-stage) .story > :global(.scene)::after {
+    :global(.has-stage) .story > :global(.scene[data-has-show])::after {
       content: '';
       position: absolute;
       inset: 0;
@@ -151,10 +151,10 @@ const people = peopleIn(chapter.id);
       pointer-events: auto;
     }
     /* The story starts right under the title. */
-    :global(.has-stage) .story > :global(.scene:first-child) {
+    :global(.has-stage) .story > :global(.scene[data-has-show]:first-child) {
       align-content: start;
     }
-    :global(.has-stage) .story > :global(.scene > *) {
+    :global(.has-stage) .story > :global(.scene[data-has-show] > *) {
       min-width: 0;
       pointer-events: auto;
     }

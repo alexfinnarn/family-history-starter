@@ -1,0 +1,31 @@
+---
+import config from '../../family.config';
+import RunningHead from '../components/RunningHead.astro';
+import Page from '../layouts/Page.astro';
+import { at } from '../lib/site';
+
+const description = 'That page isn’t on this site.';
+---
+
+<Page title={`Not found | ${config.title}`} description={description}>
+  <main>
+    <RunningHead />
+    <h1>Page not found</h1>
+    <p>{description} A chapter or passage may have been renamed.</p>
+    <p>Go back to <a href={at('/')}>the front page</a>, or open the menu to search by name, place or word.</p>
+  </main>
+</Page>
+
+<style>
+  main {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: 1.25rem clamp(1.25rem, 4vw, 3.5rem) 5rem;
+    text-align: center;
+  }
+  h1 {
+    margin: clamp(3rem, 8vw, 5rem) 0 1.25rem;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+    line-height: 1.1;
+  }
+</style>

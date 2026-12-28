@@ -14,7 +14,7 @@ interface Props {
 const { title, turn } = Astro.props;
 ---
 
-<section class="scene" id={slug(title)}>
+<section class="scene" id={slug(title)} data-has-show={Astro.slots.has('show') ? '' : undefined}>
   <h2 id={`${slug(title)}-title`}>{title}</h2>
   <slot />
   {Astro.slots.has('show') && <div class="show" data-pagefind-ignore><slot name="show" /></div>}

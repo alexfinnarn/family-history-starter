@@ -16,33 +16,37 @@ const facts = await getEntries(events);
 const worked = await Promise.all(guesses.map(async g => ({ ...g, from: await cite(g.sources) })));
 ---
 
-<section class="ledger" aria-labelledby="how">
-  <h2 id="how">How we know</h2>
-  <p>
-    Old fire insurance maps colored each building by what it was made of, so an insurer could see how sturdy it was.
-    We’ve done the same with our facts, and linked each one to where we found it.
-  </p>
-  <ul class="key">
-    <li><Wall of="brick" />Brick: written in a record or published notice</li>
-    <li><Wall of="frame" />Frame: the family’s own account</li>
-    <li><Wall of="open" />Outline only: memory, or something we worked out</li>
-  </ul>
-  <ul class="facts">
-    {facts.map(event => <Fact event={event} />)}
-    {
-      worked.map(({ claim, why, from }) => (
-        <li>
-          <Wall of="open" />
-          <div>
-            <span class="evidence">Unconfirmed</span><span class="sr-only">: </span><strong>{claim}</strong>
-            <p>{why}</p>
-            <Origins of={from} />
-          </div>
-        </li>
-      ))
-    }
-  </ul>
-</section>
+{
+  (facts.length > 0 || worked.length > 0) && (
+    <section class="ledger" aria-labelledby="how">
+      <h2 id="how">How we know</h2>
+      <p>
+        Old fire insurance maps colored each building by what it was made of, so an insurer could see how sturdy it was.
+        We’ve done the same with our facts, and linked each one to where we found it.
+      </p>
+      <ul class="key">
+        <li><Wall of="brick" />Brick: written in a record or published notice</li>
+        <li><Wall of="frame" />Frame: the family’s own account</li>
+        <li><Wall of="open" />Outline only: memory, or something we worked out</li>
+      </ul>
+      <ul class="facts">
+        {facts.map(event => <Fact event={event} />)}
+        {
+          worked.map(({ claim, why, from }) => (
+            <li>
+              <Wall of="open" />
+              <div>
+                <span class="evidence">Unconfirmed</span><span class="sr-only">: </span><strong>{claim}</strong>
+                <p>{why}</p>
+                <Origins of={from} />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  )
+}
 
 <style>
   .evidence {

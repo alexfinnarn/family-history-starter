@@ -25,3 +25,28 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Check subpath build (GitHub Pages)
+        env:
+          SITE_BASE: /family-history-test
+        run: |
+          npm run build
+          node -e '
+            import("node:fs").then(({ readdirSync, readFileSync }) => {
+              const bad = [];
+              const walk = dir => {
+                for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                  const p = `${dir}/${entry.name}`;
+                  if (entry.isDirectory()) walk(p);
+                  else if (entry.name.endsWith(".html")) {
+                    const text = readFileSync(p, "utf8");
+                    for (const m of text.matchAll(/(?:href|src)=["\x27](\/[^"\x27\/][^"\x27]*)["\x27]/g)) {
+                      if (!m[1].startsWith("/family-history-test/") && m[1] !== "/family-history-test") bad.push(`${p}: ${m[1]}`);
+                    }
+                  }
+                }
+              };
+              walk("dist");
+              if (bad.length) { console.error("Unprefixed root URLs:\n" + bad.slice(0, 30).join("\n")); process.exit(1); }
+              console.log("All built URLs respect SITE_BASE=/family-history-test.");
+            });
+          '

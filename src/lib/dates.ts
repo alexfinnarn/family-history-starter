@@ -1,6 +1,6 @@
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
-const day = (value: string) => {
+export const day = (value: string) => {
   const [year, month, date] = value.split('-');
   return month ? `${MONTHS[+month - 1]}${date ? ` ${+date},` : ''} ${year}` : year;
 };

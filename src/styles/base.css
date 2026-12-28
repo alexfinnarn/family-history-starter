@@ -70,3 +70,18 @@ figcaption {
     font-size: 1.1rem;
   }
 }
+@media print {
+  body {
+    background: #fff;
+    -webkit-text-stroke: 0;
+  }
+  .menu-bar,
+  .turn,
+  .search,
+  dialog {
+    display: none !important;
+  }
+  .stage {
+    display: none !important;
+  }
+}

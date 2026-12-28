@@ -22,29 +22,30 @@ const people = defineCollection({
 });
 const places = defineCollection({
   loader: file('archive/places.json'),
-  schema: z.object({ name: z.string() }),
+  schema: z.strictObject({ name: z.string() }),
 });
 const sources = defineCollection({
   loader: file('archive/sources.json'),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string(),
     /** Where the original is, for anyone who wants to check. */
     citation: z.string().optional(),
     url: z.url().optional(),
     /** What it says, in your words. */
     note: z.string().optional(),
-    links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+    links: z.array(z.strictObject({ label: z.string(), url: z.url() })).default([]),
     /** Your saved copies, in records/. The first is the one a source opens. */
-    files: z.array(z.object({ path: z.string(), caption: z.string() })).default([]),
+    files: z.array(z.strictObject({ path: z.string(), caption: z.string() })).default([]),
   }),
 });
 const events = defineCollection({
   loader: file('archive/events.json'),
-  schema: z.object({
+  schema: z.strictObject({
+    id: z.string(),
     people: z.array(reference('people')),
     place: reference('places'),
-    from: z.string().nullish(),
-    to: z.string().nullish(),
+    from: z.coerce.string().nullish(),
+    to: z.coerce.string().nullish(),
     approx: z.boolean().optional(),
     event: z.string(),
     confidence: z.enum(['record', 'published', 'family account', 'family memory', 'inferred']),

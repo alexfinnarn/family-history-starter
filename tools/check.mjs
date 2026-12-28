@@ -11,11 +11,37 @@ import { fileURLToPath } from 'node:url';
 const ROOT = new URL('../', import.meta.url);
 const CONFIDENCE = ['record', 'published', 'family account', 'family memory', 'inferred'];
 const SSN = /\b\d{3}-\d{2}-\d{4}\b/;
-const EXACT = /^\d{4}-\d{2}-\d{2}$/;
-const year = value => (/^\d{4}/.test(value ?? '') ? Number(value.slice(0, 4)) : undefined);
+const DATE = /^\d{4}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
+const YEAR_ONLY = /^\d{4}$/;
+const IMAGE_EXT = /\.(?:jpe?g|png|webp)$/i;
+const TEXT_EXT = /\.(?:json|md|mdx|ts|js|mjs|astro|css|yml|yaml|html)$/i;
 
-/** What is in a folder. Git doesn't keep an empty one, so a missing one is empty too. */
-const list = folder => readdir(new URL(`${folder}/`, ROOT)).catch(() => []);
+const asText = value => (value == null ? '' : String(value));
+const year = value => {
+  const text = asText(value);
+  return /^\d{4}/.test(text) ? Number(text.slice(0, 4)) : undefined;
+};
+const validDate = value => DATE.test(asText(value));
+/** True when a starts strictly after b (ignoring cases where one is a prefix like 1880 vs 1880-06). */
+const isAfter = (a, b) => {
+  const sa = asText(a);
+  const sb = asText(b);
+  if (!sa || !sb || sa.startsWith(sb) || sb.startsWith(sa)) return false;
+  return sa > sb;
+};
+
+/** Files inside a folder, recursively, as paths relative to ROOT. Git doesn't keep empty folders. */
+async function walk(folder) {
+  const found = [];
+  const entries = await readdir(new URL(`${folder}/`, ROOT), { withFileTypes: true }).catch(() => []);
+  for (const entry of entries) {
+    if (entry.name.startsWith('.')) continue;
+    const rel = `${folder}/${entry.name}`;
+    if (entry.isDirectory()) found.push(...(await walk(rel)));
+    else if (entry.isFile()) found.push(rel);
+  }
+  return found;
+}
 
 export async function check() {
   const problems = [];
@@ -34,21 +60,28 @@ export async function check() {
   };
 
   const isOwnAncestor = id => {
-    const behind = new Set(people[id].parents);
+    const behind = new Set(people[id].parents ?? []);
     for (const person of behind) for (const parent of people[person]?.parents ?? []) behind.add(parent);
     return behind.has(id);
   };
   for (const [id, { living, born, died, parents = [], spouses = [] }] of Object.entries(people)) {
     const where = `people.json “${id}”`;
-    if (year(born) > year(died)) problems.push(`${where}: born after they died`);
+    if (born != null && !validDate(born)) problems.push(`${where}: “born” (“${born}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
+    if (died != null && !validDate(died)) problems.push(`${where}: “died” (“${died}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
+    if (born != null && died != null && isAfter(born, died)) problems.push(`${where}: born after they died`);
     for (const parent of parents) {
       need('person', parent, people, where);
       const age = year(born) - year(people[parent]?.born);
       if (age < 12 || age > 80) problems.push(`${where}: “${parent}” would have been ${age} when they were born`);
     }
-    for (const spouse of spouses) need('person', spouse, people, where);
+    for (const spouse of spouses) {
+      if (spouse === id) problems.push(`${where}: can’t be married to themselves`);
+      else need('person', spouse, people, where);
+    }
     if (isOwnAncestor(id)) problems.push(`${where}: is their own ancestor`);
-    if (living && [born, died].some(date => EXACT.test(date ?? ''))) problems.push(`${where}: is living, so give only the year`);
+    if (living && [born, died].some(date => date != null && !YEAR_ONLY.test(asText(date)))) {
+      problems.push(`${where}: is living, so give only the year`);
+    }
   }
 
   const listed = new Set();
@@ -56,11 +89,12 @@ export async function check() {
     for (const { path, caption } of files) {
       listed.add(path);
       if (!caption) problems.push(`sources.json “${id}”: “${path}” has no caption`);
+      if (!IMAGE_EXT.test(path)) problems.push(`sources.json “${id}”: “${path}” isn’t a supported image (.jpg, .jpeg, .png or .webp)`);
       if (!existsSync(new URL(path, ROOT))) problems.push(`sources.json “${id}”: there is no file at “${path}”`);
     }
   }
-  for (const name of await list('records')) {
-    if (!name.startsWith('.') && !listed.has(`records/${name}`)) problems.push(`records/${name}: isn’t in the “files” of any source`);
+  for (const path of await walk('records')) {
+    if (!listed.has(path)) problems.push(`${path}: isn’t in the “files” of any source`);
   }
 
   const seen = new Set();
@@ -72,29 +106,41 @@ export async function check() {
     for (const source of from) need('source', source, sources, where);
     for (const person of who) {
       need('person', person, people, where);
-      if (people[person]?.living && [began, ended].some(date => EXACT.test(date ?? ''))) {
-        problems.push(`${where}: gives an exact date for “${person}”, who is living`);
+      if (people[person]?.living && [began, ended].some(date => date != null && !YEAR_ONLY.test(asText(date)))) {
+        problems.push(`${where}: gives more than a year for “${person}”, who is living`);
       }
     }
     if (!CONFIDENCE.includes(confidence)) problems.push(`${where}: “confidence” has to be one of ${CONFIDENCE.join(', ')}`);
-    if (year(began) > year(ended)) problems.push(`${where}: ends before it begins`);
+    if (began != null && !validDate(began)) problems.push(`${where}: “from” (“${began}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
+    if (ended != null && !validDate(ended)) problems.push(`${where}: “to” (“${ended}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
+    if (began != null && ended != null && isAfter(began, ended)) problems.push(`${where}: ends before it begins`);
   }
 
-  for (const folder of ['archive', 'chapters', 'pages']) {
-    for (const name of await list(folder)) {
-      if (!/\.(json|mdx?)$/.test(name)) continue;
-      if (SSN.test(await readFile(new URL(`${folder}/${name}`, ROOT), 'utf8'))) problems.push(`${folder}/${name}: has what looks like a Social Security number`);
-    }
-  }
+  let tracked = null;
   try {
-    const tracked = execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0');
+    tracked = execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      .split('\0')
+      .filter(Boolean);
     for (const path of tracked) if (/\.ged$/i.test(path) || path.startsWith('private/')) problems.push(`${path}: is private, and git is keeping it`);
   } catch {
     warnings.push('This folder isn’t in git, so private files weren’t looked for there.');
   }
 
-  if (/email: '[^']*@example\.com'/.test(await readFile(new URL('family.config.ts', ROOT), 'utf8'))) {
+  const toScan = tracked
+    ? tracked.filter(path => TEXT_EXT.test(path) && path !== 'tools/check.mjs')
+    : [...(await walk('archive')), ...(await walk('chapters')), ...(await walk('pages')), ...(await walk('docs')), 'family.config.ts'];
+  for (const path of toScan) {
+    if (!existsSync(new URL(path, ROOT))) continue;
+    const text = await readFile(new URL(path, ROOT), 'utf8');
+    if (SSN.test(text)) problems.push(`${path}: has what looks like a Social Security number`);
+  }
+
+  const configText = await readFile(new URL('family.config.ts', ROOT), 'utf8');
+  if (/email:\s*['"](?:|[^'"]*@example\.com)['"]/.test(configText)) {
     warnings.push('family.config.ts still has the sample email, so nobody can write to you.');
+  }
+  if (/address:\s*['"]https?:\/\/example\.com\/?['"]/.test(configText)) {
+    warnings.push('family.config.ts still has the sample address, so links in reader emails won’t point to your site.');
   }
   return { problems, warnings };
 }

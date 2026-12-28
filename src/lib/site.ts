@@ -1,7 +1,7 @@
 /** A path on this site, wherever it is hosted. GitHub Pages serves it from a folder, not the top of the address. */
 export const at = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
 
-/** Where a passage is on its chapter's page: “Daddy” Holbrook is #daddy-holbrook. Renaming a passage breaks links to it. */
+/** Where a passage is on its chapter's page: “Boarding house” is #boarding-house. Renaming a passage breaks links to it. */
 export const slug = (title: string) =>
   title
     .normalize('NFD')

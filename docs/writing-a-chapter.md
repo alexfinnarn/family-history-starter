@@ -1,6 +1,6 @@
 # Writing a chapter
 
-A chapter is one file in `chapters/`. Its name is its address, so `chapters/ash.mdx` is at `/chapters/ash/`. It lists itself on the front page and in the menu.
+A chapter is one file in `chapters/`. Its name is its address, so `chapters/ash.mdx` is at `/chapters/ash/`. It lists itself on the front page and in the menu. If you’re using an AI coding assistant, see `.agents/skills/family-chapter/SKILL.md` for the step-by-step workflow.
 
 ## Is it a chapter?
 
@@ -20,7 +20,7 @@ Put the scan in `records/` and list it in `archive/sources.json`:
 }
 ```
 
-Only `title` is required. A source can have several files, and opens the first. Check that you're allowed to show a scan before you publish it. If you aren't, leave out `files` and give a `note` and a `url`.
+Only `title` is required. A source can have several files, and opens the first. `records/` supports `.jpg`, `.jpeg`, `.png` and `.webp` (any case), including subfolders like `records/census/`. Check that you're allowed to show a scan before you publish it. If you aren't, leave out `files` and give a `note` and a `url`.
 
 ## 2. Add what it proves
 
@@ -38,7 +38,7 @@ Places go in `archive/places.json`, and what happened goes in `archive/events.js
 { "id": "hazel-1880", "people": ["jacob-hazel"], "place": "fourways", "from": "1880", "event": "The Hazels are counted at Fourways", "confidence": "record", "sources": ["census-hazel-1880"] }
 ```
 
-Dates are `1880`, `1880-06` or `1880-06-04`. Mark anyone alive with `"living": true`, and give only the year for them. They're left out of the family tree, but their names still show in any event or passage that uses them. `confidence` is one of:
+Dates are `1880`, `1880-06` or `1880-06-04`. Mark anyone alive with `"living": true`, and give only the year for them. They're left out of the family tree (and `<Scene people="...">` skips their id rather than linking to a page), though their names still show in any event or chapter prose that uses them. `confidence` is one of:
 
 - `record`: written down at the time by someone outside the family.
 - `published`: printed, such as a newspaper notice or an obituary.
@@ -99,7 +99,7 @@ Leave the blank lines around the words, or they won't be read as paragraphs. Any
 |---|---|
 | `<Scene title people turn>` | One passage. `people` lists the ids of everyone it names, with spaces between, so the family tree can link to it. On a phone its words come first and its picture after, so `turn` says in a few words what's coming. |
 | `<Source id>` | Links words to their record. `page="…"` opens another of the source's files, and `link="…"` goes to one of its extra `links`. |
-| `<Excerpt source words>` | Part of a saved page. `box` is the part to show, `marks` are the phrases to mark, and `label` replaces the caption. |
+| `<Excerpt source words>` | Part of a saved page. `box` is the part to show, `marks` are the phrases to mark, `label` replaces the caption, and `more` changes the link text (default “See the whole page”). For a photograph, omit `box`/`marks` and pass `alt="…"` and `more="See full size"`. |
 | `<Noted source title>` | Your notes from a record you've read but can't show. It shows the page by itself once the source has a file. |
 | `<Wanted chapter passage>` | An empty frame for something only a relative could have, with a link that starts an email. The passage has to be in the chapter's `gaps`. |
 

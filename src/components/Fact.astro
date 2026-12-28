@@ -30,7 +30,7 @@ const from = (await getEntries(sources)).map(s => s.data);
   <Wall of={wall} />
   <div>
     <span class="evidence">{evidence[confidence]}</span><span class="sr-only">: </span><strong>{what}</strong>
-    <p>{[names, when(event.data), where].filter(Boolean).join('. ')}.</p>
+    <p>{[names, when(event.data), where].filter(Boolean).map(part => part.replace(/\.$/, '')).join('. ')}.</p>
     {note && <p class="note">{note}</p>}
     <Origins of={from} />
   </div>

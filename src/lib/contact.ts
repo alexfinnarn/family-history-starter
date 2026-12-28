@@ -4,7 +4,8 @@ import config from '../../family.config';
 import { slug } from './site';
 
 export const EMAIL = config.email;
-export const ISSUES = config.repo && `${config.repo}/issues/new`;
+const ADDRESS = config.address.replace(/\/$/, '');
+export const ISSUES = config.repo ? `${config.repo.replace(/\/$/, '')}/issues/new` : '';
 
 const mail = (subject: string, body: string[]) =>
   `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join('\r\n'))}`;
@@ -12,6 +13,6 @@ const QUESTIONS = ['What I have or know:', '', '', 'Who it shows or is about, an
 
 /** An email about one passage, with a link back to it. */
 export const writeAbout = (chapter: { id: string; title: string }, passage: string) =>
-  mail(`${config.title}: ${chapter.title} - ${passage}`, [`About: ${config.address}/chapters/${chapter.id}/#${slug(passage)}`, '', ...QUESTIONS]);
+  mail(`${config.title}: ${chapter.title} - ${passage}`, [`About: ${ADDRESS}/chapters/${chapter.id}/#${slug(passage)}`, '', ...QUESTIONS]);
 /** An email about anything else. */
 export const write = mail(config.title, QUESTIONS);

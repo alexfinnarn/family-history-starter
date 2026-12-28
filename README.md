@@ -26,7 +26,12 @@ Then open http://localhost:4321. For search to work there, run `npm run build` o
 | “How we found it”, and any other page | `pages/` |
 | How it all looks | `src/styles/base.css` for the colors and type, and the rest of `src/` |
 
-Start with one chapter. Delete the sample chapters, records and archive entries once you've seen how they fit together, and `tools/make-samples.mjs` with them. [Writing a chapter](docs/writing-a-chapter.md) covers every part you can use, and [Making a trailer or a short film](docs/making-a-film.md) is for when you want to put it on a screen.
+Start with one chapter. To clear the sample family cleanly when you’re ready:
+
+- **With an AI coding assistant:** open this folder and ask it to run the `start-family` skill (`.agents/skills/start-family/SKILL.md`). It will interview you, clear the Fourways sample, and build your first chapter whether you have scans, a `.ged` export, or just names and memories.
+- **By hand:** run `npm run reset` (or `node tools/reset.mjs --yes`) to remove the sample chapters, records, `tools/make-samples.mjs`, and sample excerpt in `pages/how-we-found-it.mdx`, leaving a clean `chapters/start.mdx` ready to edit. If you delete the sample files yourself, remove the sample excerpt from `pages/how-we-found-it.mdx` too.
+
+[Writing a chapter](docs/writing-a-chapter.md) covers every part you can use, and [Making a trailer or a short film](docs/making-a-film.md) is for when you want to put it on a screen.
 
 ## Five chapters
 
@@ -50,6 +55,7 @@ Five isn't a rule. The site takes any number of chapters, in the order you give 
 | Preview while you write | `npm run dev` |
 | Check the archive and the code | `npm run check` |
 | Build the finished site into `dist/` | `npm run build` |
+| Clear the Fourways sample family | `npm run reset` |
 | Test it in a browser, desktop and phone | `npm test` (run `npx playwright install chromium` once first) |
 
 ## Publish it

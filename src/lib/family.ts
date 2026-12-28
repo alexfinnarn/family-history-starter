@@ -2,10 +2,12 @@
 // their parents and spouses were, and each passage says who it names.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import config from '../../family.config';
-import { chapters } from './chapters';
-import { at, slug } from './site';
+import { chapters, scenesOf } from './chapters';
+import { day } from './dates';
+import { at } from './site';
 
 const archive = await getCollection('people');
+const allIds = new Set(archive.map(p => p.id));
 /** Nobody living has a page, or a link to one. */
 const entries = archive.filter(p => !p.data.living);
 
@@ -19,7 +21,7 @@ const firstName = ({ name, called }: CollectionEntry<'people'>['data']) =>
     .replace(/(\s+[A-Z]\.)+$/, '');
 
 const years = ({ born, died }: { born?: string; died?: string }) =>
-  born && died ? `${born} to ${died}` : born ? `Born ${born}` : died ? `Died ${died}` : '';
+  born && died ? `${day(born)} to ${day(died)}` : born ? `Born ${day(born)}` : died ? `Died ${day(died)}` : '';
 
 const nodes = new Map(entries.map(({ id, data }) => [id, { ...data, id, first: firstName(data), years: years(data), href: at(`/family/${id}/`) }]));
 export type Person = NonNullable<ReturnType<typeof nodes.get>>;
@@ -53,8 +55,19 @@ export const isAncestor = (person: Person) => trails.has(person.id);
 /** Generations in the longest direct line, counting the person it starts from. */
 export const maxDepth = Math.max(1, ...[...trails.values()].map(trail => trail.length));
 
-/** The relative who ties someone to the direct line. Not everyone in a story has one. */
-const tie = (person: Person) => parentsOf(person).find(isAncestor) ?? spousesOf(person).find(isAncestor);
+/** The relative who ties someone to the direct line. Walks up parents (BFS) before checking spouses. */
+const tie = (person: Person) => {
+  const queue = [...parentsOf(person)];
+  const seen = new Set([person.id]);
+  while (queue.length) {
+    const candidate = queue.shift()!;
+    if (seen.has(candidate.id)) continue;
+    seen.add(candidate.id);
+    if (isAncestor(candidate)) return candidate;
+    queue.push(...parentsOf(candidate));
+  }
+  return spousesOf(person).find(isAncestor);
+};
 
 /** The breadcrumb. Anyone off the direct line follows the relative who connects them to it. */
 export function trailTo(person: Person): Person[] {
@@ -83,12 +96,10 @@ const story = chapters.map(({ id, body, data }) => ({
   title: data.title,
   years: data.years,
   href: at(`/chapters/${id}/`),
-  passages: [...(body ?? '').matchAll(/<Scene\b[^>]*>/g)].map(([tag]) => {
-    const title = tag.match(/\stitle="([^"]*)"/)?.[1] ?? '';
-    const who = tag.match(/\speople="([^"]*)"/)?.[1].split(/\s+/).filter(Boolean) ?? [];
-    const stranger = who.find(person => !nodes.has(person));
-    if (stranger) throw new Error(`“${id}” names “${stranger}” in “${title}”, but nobody in archive/people.json with a page has that id. Nobody living has one.`);
-    return { title, who, href: at(`/chapters/${id}/#${slug(title)}`) };
+  passages: scenesOf(body ?? '').map(({ title, who, slug }) => {
+    const stranger = who.find(person => !allIds.has(person));
+    if (stranger) throw new Error(`“${id}” names “${stranger}” in “${title}”, but nobody in archive/people.json has that id.`);
+    return { title, who: who.filter(person => nodes.has(person)), href: at(`/chapters/${id}/#${slug}`) };
   }),
 }));
 

@@ -62,10 +62,18 @@ test('pictures fit the stage, and marks stay inside them', async ({ page }) => {
     const cut = await page.locator('.pane').evaluateAll(panes =>
       panes.flatMap(pane => {
         const outer = pane.getBoundingClientRect();
-        return [...pane.querySelectorAll('figure')]
+        const figures = [...pane.querySelectorAll('figure')]
           .map(f => f.getBoundingClientRect())
           .filter(f => f.top < outer.top - 1 || f.bottom > outer.bottom + 1 || f.left < outer.left - 1 || f.right > outer.right + 1)
-          .map(() => pane.dataset.for);
+          .map(() => `${pane.dataset.for}: figure`);
+        const marks = [...pane.querySelectorAll('.crop')].flatMap(crop => {
+          const box = crop.getBoundingClientRect();
+          return [...crop.querySelectorAll('.mark')]
+            .map(m => m.getBoundingClientRect())
+            .filter(m => m.top < box.top - 1 || m.bottom > box.bottom + 1 || m.left < box.left - 1 || m.right > box.right + 1)
+            .map(() => `${pane.dataset.for}: mark`);
+        });
+        return [...figures, ...marks];
       }),
     );
     expect(cut, path).toEqual([]);
@@ -73,7 +81,9 @@ test('pictures fit the stage, and marks stay inside them', async ({ page }) => {
 });
 
 test('nothing runs off the side of the page', async ({ page }) => {
-  for (const path of ['/', '/help/', ...(await chaptersOn(page))]) {
+  const chapters = await chaptersOn(page);
+  const others = await hrefs(page.locator('nav[aria-labelledby="other-ways"] a'));
+  for (const path of new Set(['/', '/help/', ...chapters, ...others])) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
@@ -114,10 +124,22 @@ test('the help page lists every gap, with an email that names its passage', asyn
 });
 
 test('axe finds nothing wrong', async ({ page }) => {
-  for (const path of ['/', '/help/', ...(await chaptersOn(page))]) {
+  const chapters = await chaptersOn(page);
+  const others = await hrefs(page.locator('nav[aria-labelledby="other-ways"] a'));
+  for (const path of new Set(['/', '/help/', ...chapters, ...others])) {
     await page.goto(path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }
+});
+
+test('on a phone, the covered stage stays inert until scrolled into a scene', async ({ page }, { project }) => {
+  test.skip(project.name !== 'phone', 'Phone-only behavior.');
+  const [first] = await chaptersOn(page);
+  await page.goto(first);
+  await expect(page.locator('#stage[data-ready]')).toBeAttached();
+  await expect.poll(() => page.locator('#stage').evaluate(s => s.inert)).toBe(true);
+  await page.locator('.scene[data-has-show]').first().evaluate(s => s.scrollIntoView({ block: 'end' }));
+  await expect.poll(() => page.locator('#stage').evaluate(s => s.inert)).toBe(false);
 });
 
 test.describe('without JavaScript', () => {

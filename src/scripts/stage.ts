@@ -4,6 +4,7 @@ import { onReading, showStage } from './reading';
 const stage = document.querySelector<HTMLElement>('#stage')!;
 const scenes = [...document.querySelectorAll<HTMLElement>('.scene')];
 const panes = new Map<HTMLElement, HTMLElement>();
+const homes = new Map<HTMLElement, HTMLElement>();
 
 let latest: HTMLElement | undefined;
 for (const scene of scenes) {
@@ -12,6 +13,7 @@ for (const scene of scenes) {
     latest = document.createElement('div');
     latest.className = 'pane';
     latest.dataset.for = scene.id;
+    homes.set(show, scene);
     latest.append(show);
     stage.append(latest);
   }
@@ -30,4 +32,14 @@ if (panes.size) {
   showStage();
   stage.dataset.ready = '';
   onReading([document.querySelector<HTMLElement>('.opening')!, ...scenes], show);
+
+  // Return pictures to their passages while printing so every document prints in order.
+  addEventListener('beforeprint', () => {
+    document.documentElement.classList.remove('has-stage');
+    for (const [el, scene] of homes) scene.append(el);
+  });
+  addEventListener('afterprint', () => {
+    for (const [el, scene] of homes) panes.get(scene)?.append(el);
+    document.documentElement.classList.add('has-stage');
+  });
 }

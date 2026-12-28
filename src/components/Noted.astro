@@ -25,7 +25,7 @@ if (!image && !(note && url)) throw new Error(`“${source}” has no page to sh
         <Image src={image} width={1200} alt={`Scan: ${entry.title}`} />
       </a>
       <figcaption>
-        {title}. <a {...open} aria-label={`See the whole page: ${title}`}>See the whole page</a>
+        {title.replace(/\.$/, '')}. <a {...open} aria-label={`See the whole page: ${title}`}>See the whole page</a>
       </figcaption>
     </figure>
   ) : (
@@ -35,7 +35,7 @@ if (!image && !(note && url)) throw new Error(`“${source}” has no page to sh
         <p>{note}</p>
       </div>
       <figcaption>
-        Our notes, not the record’s own words. {citation && `${citation}. `}
+        Our notes, not the record’s own words. {citation && `${citation.replace(/\.$/, '')}. `}
         <a href={url} aria-label={`See the original: ${title}`}>See the original</a>
       </figcaption>
     </figure>

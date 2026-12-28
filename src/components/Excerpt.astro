@@ -15,27 +15,35 @@ interface Props {
   /** What to mark. One phrase is best. */
   marks?: Box[];
   /** What this part says, for anyone who can't see it. */
-  words: string;
+  words?: string;
+  /** Same as words, for photographs where it feels more natural. */
+  alt?: string;
   /** Under the picture. Without it, the caption of the saved page. */
   label?: string;
+  /** Link text after the caption. Defaults to “See the whole page”. */
+  more?: string;
 }
-const { source: id, page, box, marks = [], words, label } = Astro.props;
+const { source: id, page, box, marks = [], words, alt, label, more = 'See the whole page' } = Astro.props;
+const description = words ?? alt;
+if (!description) throw new Error(`An excerpt from “${id}” needs words or alt so everyone can read what it shows.`);
 const { source, file, image } = await pageOf(id, page);
 if (!file || !image) throw new Error(`“${id}” has no page saved in records/, so there is nothing to cut an excerpt from.`);
 const [x, y, w, h] = box ?? [0, 0, image.width, image.height];
-const inside = ([bx, by, bw, bh]: Box, [ox, oy, ow, oh]: Box) => bx >= ox && by >= oy && bx + bw <= ox + ow && by + bh <= oy + oh;
+const inside = ([bx, by, bw, bh]: Box, [ox, oy, ow, oh]: Box) => bw > 0 && bh > 0 && bx >= ox && by >= oy && bx + bw <= ox + ow && by + bh <= oy + oh;
 if (!inside([x, y, w, h], [0, 0, image.width, image.height])) throw new Error(`The box ${[x, y, w, h]} runs off “${file.path}”, which is ${image.width} × ${image.height}.`);
 for (const mark of marks) if (!inside(mark, [x, y, w, h])) throw new Error(`The mark ${mark} on “${file.path}” is outside the part being shown, ${[x, y, w, h]}.`);
 const pct = (n: number) => `${n * 100}%`;
 const open = openPage(image, source.title, source.url);
+const caption = (label ?? file.caption).replace(/\.$/, '');
+const renderWidth = Math.min(image.width, 4000, Math.round((1600 * image.width) / w));
 ---
 
 <figure class="excerpt">
   <a class="crop" {...open} style={`--shape: ${w / h}`}>
     <Image
       src={image}
-      width={Math.min(image.width, 2000)}
-      alt={`${file.caption}: ${words}`}
+      width={renderWidth}
+      alt={`${file.caption}: ${description}`}
       style={`width:${pct(image.width / w)};left:${pct(-x / w)};top:${pct(-y / h)}`}
     />
     {
@@ -45,7 +53,7 @@ const open = openPage(image, source.title, source.url);
     }
   </a>
   <figcaption>
-    {label ?? file.caption}. <a {...open} aria-label={`See the whole page: ${label ?? file.caption}`}>See the whole page</a>
+    {caption}. <a {...open} aria-label={`${more}: ${caption}`}>{more}</a>
   </figcaption>
 </figure>
 
