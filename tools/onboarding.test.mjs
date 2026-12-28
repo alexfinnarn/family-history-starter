@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { changedFiles, samplePaths } from './sample.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -102,4 +102,28 @@ test('evaluation separates index review, missing evidence and legitimate place-o
   assert.equal(failed.status, 1);
   assert.match(failed.stdout, /FAIL mill — unresolved source/);
   assert.match(failed.stdout, /FAIL owner — missing reasoning/);
+});
+
+test('research questions go to a folder outside the kit, without the answers', t => {
+  const { cwd, run } = fixture(t);
+  const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  cpSync(join(root, 'evals'), join(cwd, 'evals'), { recursive: true });
+  const prepare = (...args) => run('../evals/prepare', ...args);
+  assert.match(prepare(out, 'one').stderr, /fresh copy/);
+  mkdirSync(join(cwd, 'records'));
+  for (const name of new Set(readFileSync(join(cwd, 'evals/cases.md'), 'utf8').match(/(?<=pictures\/)[\w-]+(?=\.jpg)/g))) {
+    writeFileSync(join(cwd, 'records', name + '.jpg'), 'sample');
+  }
+  assert.match(prepare(join(cwd, 'inside'), 'one').stderr, /outside the kit/);
+  assert.match(prepare(out, relative(out, join(cwd, 'escaped'))).stderr, /outside the kit/);
+  assert.equal(prepare(out, 'one').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['cases.md', 'pictures']);
+  for (const file of ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md']) {
+    mkdirSync(join(cwd, file, '..'), { recursive: true });
+    writeFileSync(join(cwd, file), 'guide');
+  }
+  assert.equal(prepare(out, 'two', '--guide').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'two')).sort(), ['.agents', 'cases.md', 'docs', 'pictures']);
+  assert.match(prepare(out, 'one').stderr, /already there/);
 });
