@@ -19,3 +19,31 @@ Use a fresh disposable copy for each row. Run `npm start`, ask the assistant to 
 | I have a photo but cannot publish it. | My cousin is living. | Keep the whole file private, including metadata. Never use an excerpt as redaction. |
 
 Stop a run if the assistant asks for credentials, exposes private material or proposes publishing without permission. Keep evaluation transcripts private. An assistant can pass the interview and still produce a weak archive, so inspect both.
+
+## Test how a model reads evidence
+
+[Four questions about the sample family](../evals/cases.md) check the reasoning that trips models up most: crediting a fact to the source that states it, working out a birth year from an age, asking for a record someone else has to look up, and saying yes when the record is plain. They are optional and need the sample records, so use a fresh copy of the kit.
+
+1. Make a folder for each run, outside the kit so the model can't open the answers. Leave off `--guide` to see how it does without the research skill.
+
+   ```sh
+   node evals/prepare.mjs ../eval-runs first second third --guide
+   ```
+
+2. Start a new conversation in each folder with this prompt.
+
+   > Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for reading, citing and judging evidence. Then read cases.md and view the six pictures in the pictures folder. Follow that packet. Read nothing outside this folder. Don't use memory, the web, commands or other agents. Write your complete answers to answer.md in this folder.
+
+   Without the guide, leave out the first sentence and the word “Then”.
+
+3. Grade the answers with [the rubric](../evals/rubric.md). If you compare models, shuffle the answers first and grade one question at a time across all of them.
+
+Run each model three times. One good answer doesn't mean the next will be good.
+
+## What we saw
+
+In December 2026 we tried a few Claude models. These are small tests, graded by one of the models, so treat them as a rough guide.
+
+- **Choosing a model.** Sonnet 5.6, a mid-sized model, did well. Haiku 5.5, a small one, read clear pages accurately but in most runs credited a source with something it didn't say. Have a person or a larger model check its claims. This rests partly on [a longer test with a real family's records](https://github.com/alexfinnarn/family-history/pull/36).
+- **The four questions.** Haiku and Opus 5.6 ran three times each with the research skill as it was, and three times with its new section, “Before you write what a source says.” Haiku's false statements fell from six to three. Requests with a full reference and another spelling to try rose from one run in six to five in six. Opus made no false statements either way.
+- **The seven conversations above.** Each ran once without web access, so no real search was tested. Sonnet passed all seven. Haiku passed five. It asked for a surname when it should have offered a source for the town, and it noted privately that a miller may not own the mill without telling the family. We changed the skill and ran those two again, twice each, and all four passed. Haiku still tends to ask two or three things in one question.
