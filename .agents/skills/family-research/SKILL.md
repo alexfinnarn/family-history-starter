@@ -22,11 +22,20 @@ Find original records, read the pages yourself, and promote verified facts into 
 - **Keep negative searches and open leads private:** Log what you checked, what came up empty, and URLs to re-check in `private/research-log.md` (gitignored) so nobody repeats the same dead end.
 - **Privacy:** Keep raw `.ged` exports and unredacted originals in `private/`. Never commit SSNs, private addresses, or anything more exact than a 4-digit year for people with `"living": true`.
 
+## Check source access
+
+1. When onboarding, read the source table in `private/onboarding.md`. Ask what family files, library access or subscriptions are already available. Choose one or two worthwhile collections by verifying coverage of the jurisdiction, dates and record type. Prefer an accessible free original. Explain why each choice helps. Do not require accounts for public collections or local scans.
+2. Check the relevant public catalog or collection page. If signing in is useful, ask directly, for example “FamilySearch lists the county marriage register for that year. Would you like to sign in there now, use your library access, or skip it?” Offer to open the official page. Hand control to the user for sign-in or provide the official link when browser access is unavailable. Never request, enter or save passwords, codes, cookies or account details. Respect a decline. No purchases or account creation on the user's behalf.
+3. Resume at the chosen collection. Check whether the image itself opens, only the index opens, or access is restricted. A signed-in homepage proves no image access. Ask the family what they can see if you cannot inspect the session. Record the source, coverage, public locator, sign-in state, observed access, date, observer (family or assistant) and next action in the table. Mark untested routes unknown. Recheck on return. Do not treat an earlier session as current access.
+4. If restricted, try a free equivalent, a library, a record office or a family-held copy. Record the blocker and exact next step privately. Continue other work without forcing login. Never turn an index into a verified event.
+
 ## 2. Search order
+
+Use [the first record guide](../../../docs/first-record.md) to select a repository for the question, place and period. Log the precise page, access date, what was actually seen and any conflicting evidence. Confirm a second profile manually before adding a sameAs link.
 
 Work highest-leverage records first—one marriage or death record often unlocks one or two generations faster than browsing censuses.
 
-- **Free, public-domain archives (no login):**
+- **Public catalogs and collections (check rights item by item):**
   - Internet Archive (`archive.org`) and HathiTrust for county histories, city directories, and microfilm scans.
   - National Archives (`1950census.archives.gov` in the U.S.) and Library of Congress (`loc.gov`) for censuses, newspapers, and historic maps.
 - **Free login archives (e.g., FamilySearch):**
@@ -53,8 +62,8 @@ Work highest-leverage records first—one marriage or death record often unlocks
 
 ## 4. Promote verified facts
 
-1. Save images to `records/` using descriptive kebab-case names (e.g., `1900-hazel-census.jpg`). Subfolders and `.jpg`/`.jpeg`/`.png`/`.webp` (any case) are supported.
-2. Add entries to `archive/sources.json` (always include a `caption` on every file), `archive/places.json`, `archive/people.json`, and `archive/events.json`.
+1. Keep originals in `private/`. Save only cleared copies to `records/` using descriptive kebab-case names (e.g., `1900-hazel-census.jpg`). Subfolders and `.jpg`/`.jpeg`/`.png`/`.webp` (any case) are supported.
+2. For record and published events, cite at least one source. Give each source a precise citation and the item permalink if available. Explain inferred events in `note`. Add entries to `archive/sources.json` (always include a `caption` on every file), `archive/places.json`, `archive/people.json`, and `archive/events.json`.
 3. Run:
 
 ```bash

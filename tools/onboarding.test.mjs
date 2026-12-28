@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { changedFiles, samplePaths } from './sample.mjs';
+
+const root = join(import.meta.dirname, '..');
+function fixture(t) {
+  const cwd = mkdtempSync(join(tmpdir(), 'family-test-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  for (const file of ['evaluate.mjs', 'check.mjs', 'start.mjs', 'sample.mjs', 'sample.json', 'reset.mjs']) {
+    cpSync(join(root, 'tools', file), join(cwd, 'tools', file));
+  }
+  for (const folder of ['archive', 'pages', 'chapters']) mkdirSync(join(cwd, folder));
+  const write = (file, value) => writeFileSync(join(cwd, file), typeof value === 'string' ? value : JSON.stringify(value));
+  const read = file => readFileSync(join(cwd, file), 'utf8');
+  const run = (script, ...args) => spawnSync(process.execPath, ['tools/' + script + '.mjs', ...args], { cwd, encoding: 'utf8' });
+  return { cwd, write, read, run };
+}
+
+test('intake preserves notes and reset refuses to overwrite an existing family', async t => {
+  const { cwd, write, read, run } = fixture(t);
+  assert.equal(run('start').status, 0);
+  write('private/research-log.md', 'Keep this lead');
+  assert.equal(run('start').status, 0);
+  assert.equal(read('private/research-log.md'), 'Keep this lead');
+  write('archive/people.json', { pat: { name: 'Pat' } });
+  assert.notEqual(run('reset', '--yes').status, 0);
+  assert.match(read('archive/people.json'), /Pat/);
+});
+
+test('untouched template resets once and changed files block all deletions', async t => {
+  if ((await changedFiles(root)).length) return t.skip('This site has already been customized.');
+  const { cwd, write, read, run } = fixture(t);
+  for (const file of samplePaths) cpSync(join(root, file), join(cwd, file));
+  const original = read('archive/people.json');
+  write('archive/people.json', '{}');
+  assert.notEqual(run('reset', '--yes').status, 0);
+  assert.match(read('chapters/ash.mdx'), /Scene/);
+  write('archive/people.json', original);
+  assert.equal(run('reset', '--yes').status, 0);
+  assert.match(read('chapters/start.mdx'), /Wanted/);
+  assert.equal(run('check').status, 0);
+  assert.notEqual(run('reset', '--yes').status, 0);
+});
+
+test('check validates untracked pages, dates, confidence and identity evidence', t => {
+  const { cwd, write, run } = fixture(t);
+  execFileSync('git', ['init', '-q'], { cwd });
+  write('family.config.ts', 'export default {}');
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/sources.json', { deed: { title: 'Deed', citation: 'Register 1, page 12' } });
+  const match = { label: 'Another family', url: 'https://example.org/family/p/', sources: ['deed'] };
+  const person = { name: 'Pat', sameAs: [match] };
+  const event = { id: 'one', people: ['pat'], place: 'town', event: 'Bought land', confidence: 'record' };
+  write('archive/people.json', { pat: { ...person, living: true } });
+  write('archive/events.json', [{ ...event, from: '1900-02-29' }, { ...event, id: 'two', confidence: 'published' },
+    { ...event, id: 'three', confidence: 'inferred', note: ' ' }]);
+  write('pages/new.mdx', ['000', '00', '0000'].join('-'));
+  const bad = run('check');
+  assert.notEqual(bad.status, 0);
+  for (const error of ['confirm death', 'valid date', 'record needs', 'published needs', 'inference', 'pages/new.mdx']) {
+    assert.ok(bad.stderr.includes(error), bad.stderr);
+  }
+  write('pages/new.mdx', 'Safe');
+  write('archive/events.json', [{ ...event, from: '2000-02-29', sources: ['deed'] }]);
+  write('archive/people.json', { pat: person });
+  assert.match(run('check').stderr, /confirm death/);
+  write('archive/people.json', { pat: { ...person, died: '2001', sameAs: [{ ...match, sources: ['missing'] }] } });
+  assert.match(run('check').stderr, /missing/);
+  write('archive/people.json', { pat: { ...person, died: '2001' } });
+  assert.equal(run('check').status, 0);
+});
+
+test('resume displays progress without exposing private answers', t => {
+  const { run, read, write } = fixture(t);
+  assert.match(run('start').stdout, /0\/9 checked/);
+  const file = 'private/onboarding.md';
+  const checklist = read(file).replace('- [ ]', '- [x]') + '\nPrivate example name\n';
+  write(file, checklist);
+  const result = run('start');
+  assert.equal(read(file), checklist);
+  assert.match(result.stdout, /1\/9 checked/);
+  assert.match(result.stdout, /Next suggestion — Narrow the time/);
+  assert.doesNotMatch(result.stdout, /Private example name/);
+});
+
+test('evaluation separates index review, missing evidence and legitimate place-only context', t => {
+  const { run, write } = fixture(t);
+  write('archive/people.json', {});
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/sources.json', { paper: { title: 'Newspaper index', citation: 'Gazette, page 8' } });
+  const event = { id: 'mill', people: [], place: 'town', confidence: 'published', sources: ['paper'] };
+  write('archive/events.json', [event]);
+  const result = run('evaluate');
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /REVIEW mill/);
+  write('archive/events.json', [{ ...event, sources: ['unknown'] }, { ...event, id: 'owner', confidence: 'inferred' }]);
+  const failed = run('evaluate');
+  assert.equal(failed.status, 1);
+  assert.match(failed.stdout, /FAIL mill — unresolved source/);
+  assert.match(failed.stdout, /FAIL owner — missing reasoning/);
+});

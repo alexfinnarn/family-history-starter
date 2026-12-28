@@ -12,7 +12,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
   build:
+    needs: verify
     # Nothing to do until Pages is turned on in the repository's settings.
     if: ${{ github.event.repository.has_pages }}
     runs-on: ubuntu-latest

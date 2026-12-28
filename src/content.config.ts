@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 
 // The facts are in archive/, checked by tools/check.mjs before every build. The words are in
 // chapters/ and pages/.
+const webURL = z.url({ protocol: /^https?$/ });
 const people = defineCollection({
   loader: file('archive/people.json'),
   schema: z.strictObject({
@@ -18,6 +19,15 @@ const people = defineCollection({
     born: z.coerce.string().optional(),
     died: z.coerce.string().optional(),
     living: z.boolean().optional(),
+    /** Manually confirmed profiles of this deceased person on other sites. */
+    sameAs: z.array(z.strictObject({
+      label: z.string().trim().min(1),
+      url: z.url({ protocol: /^https$/ }).refine(value => {
+        const url = new URL(value);
+        return !url.username && !url.password && url.pathname !== '/';
+      }, 'Use a public HTTPS profile address without credentials.'),
+      sources: z.array(reference('sources')).min(1),
+    })).default([]),
   }),
 });
 const places = defineCollection({
@@ -30,10 +40,10 @@ const sources = defineCollection({
     title: z.string(),
     /** Where the original is, for anyone who wants to check. */
     citation: z.string().optional(),
-    url: z.url().optional(),
+    url: webURL.optional(),
     /** What it says, in your words. */
     note: z.string().optional(),
-    links: z.array(z.strictObject({ label: z.string(), url: z.url() })).default([]),
+    links: z.array(z.strictObject({ label: z.string(), url: webURL })).default([]),
     /** Your saved copies, in records/. The first is the one a source opens. */
     files: z.array(z.strictObject({ path: z.string(), caption: z.string() })).default([]),
   }),

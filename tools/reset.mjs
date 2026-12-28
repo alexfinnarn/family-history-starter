@@ -10,17 +10,7 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 
-const SAMPLE_CHAPTERS = ['ash.mdx', 'birch.mdx', 'hazel.mdx', 'rowan.mdx', 'fourways.mdx'];
-const SAMPLE_RECORDS = [
-  '1848-passenger-list.jpg',
-  '1856-ash-deed.jpg',
-  '1871-birch-notice.jpg',
-  '1874-birch-ledger.jpg',
-  '1880-hazel-census.jpg',
-  '1900-hazel-census.jpg',
-  '1946-wedding-notices.jpg',
-  '1952-supper-program.jpg',
-];
+import { changedFiles, samplePaths } from './sample.mjs';
 
 const STARTER_CHAPTER = `---
 title: Where we start
@@ -35,7 +25,7 @@ gaps:
 
 <Scene title="What we’re looking for first" turn="An empty frame">
 
-Put your first saved scan or photograph in \`records/\`, list it in \`archive/sources.json\`, and add the people and events it shows to \`archive/\`.
+Keep originals in \`private/\`. Put a copy you have permission to share in \`records/\`, list it in \`archive/sources.json\`, and add the people and events it shows to \`archive/\`.
 
 Until then, this empty frame shows how the site asks relatives for what’s missing.
 
@@ -89,16 +79,18 @@ if (!yes) {
   }
 }
 
-const removeIfExists = async rel => {
-  const full = path.join(root, rel);
-  if (existsSync(full)) await rm(full, { force: true });
-};
+const changed = await changedFiles(root);
+if (changed.length) {
+  console.error('Reset cancelled. These files differ from the original sample or are missing:', changed.join(', '));
+  console.error('Keep your work and continue in place. For a clean start, use a fresh copy of the kit.');
+  process.exit(1);
+}
 
-for (const file of SAMPLE_CHAPTERS) await removeIfExists(`chapters/${file}`);
-for (const file of SAMPLE_RECORDS) await removeIfExists(`records/${file}`);
-await removeIfExists('tools/make-samples.mjs');
+for (const rel of samplePaths) {
+  if (/^(chapters|records|tools)\//.test(rel)) await rm(path.join(root, rel));
+}
 
-await writeFile(path.join(root, 'chapters/start.mdx'), STARTER_CHAPTER, 'utf8');
+await writeFile(path.join(root, 'chapters/start.mdx'), STARTER_CHAPTER, { flag: 'wx' });
 await writeFile(path.join(root, 'archive/people.json'), '{}\n', 'utf8');
 await writeFile(path.join(root, 'archive/places.json'), '{}\n', 'utf8');
 await writeFile(path.join(root, 'archive/sources.json'), '{}\n', 'utf8');
@@ -117,6 +109,6 @@ if (existsSync(howPath)) {
 console.log('Sample family removed. Your site is ready to fill in.');
 console.log('Next:');
 console.log('  1. Edit family.config.ts with your title, email, address and tree starting people.');
-console.log('  2. Add records to records/ and list them in archive/.');
+console.log('  2. Keep originals in private/. See docs/first-record.md before sharing copies.');
 console.log('  3. Replace chapters/start.mdx with your first chapter, or ask an AI assistant to use the start-family skill.');
 console.log('  4. Run npm run dev to preview, or npm run check to verify.');

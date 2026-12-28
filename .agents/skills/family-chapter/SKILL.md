@@ -12,7 +12,7 @@ A chapter covers a stretch of someone’s life through real records or photograp
 
 ## 1. Read the source itself
 
-Open the scan or photograph directly and zoom in until every word or detail is readable.
+When available, open the scan or photograph directly and zoom in until every word or detail is readable.
 
 - Write down what it says, what it leaves out, and what it gets wrong. Gaps and contradictions often carry the story.
 - Check what `archive/people.json`, `archive/places.json`, `archive/sources.json`, and `archive/events.json` already have on the same people and years.
@@ -24,13 +24,13 @@ Look for something from the same place and time that shows what the first record
 
 ## 3. Decide whether it’s a chapter
 
-One document is a passage, not a chapter, however moving it is. A chapter works best when it has:
+A first chapter can start with one passage, even a memory and a request for a photograph. For later chapters, use the following as guidance. A chapter works best when it has:
 
 - **Something that changes** between its start and its end (a move, a job, a marriage, a loss).
 - **At least three different documents or photographs**, not three quotes from one page.
 - **Different things to look at** for most passages.
 
-If it falls short, make it a passage inside the chapter before or after, or keep working until you have more records. Show the proposed list of passages and visuals to the user before writing the full chapter.
+For a later chapter with less material, make it a passage inside the chapter before or after, or keep working until you have more records. Show the proposed list of passages and visuals to the user before writing the full chapter.
 
 ## 4. Sort what you know from what you think
 

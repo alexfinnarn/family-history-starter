@@ -1,7 +1,8 @@
 ---
 // One person: their family, where they come into the story, and what the archive has on them.
 // Search skips the lists of links, or everyone would turn up under the names of their relatives.
-import { getCollection } from 'astro:content';
+import Origins from '../../components/Origins.astro';
+import { getCollection, getEntries } from 'astro:content';
 import config from '../../../family.config';
 import Fact from '../../components/Fact.astro';
 import Trail from '../../components/Trail.astro';
@@ -18,6 +19,12 @@ interface Props {
   person: Person;
 }
 const { person } = Astro.props;
+// address already includes the project folder on GitHub Pages.
+const base = config.address.replace(/\/$/, '');
+const canonical = base && base !== 'https://example.com' ? new URL(`family/${person.id}/`, base + '/').href : undefined;
+const profiles = await Promise.all(person.sameAs.map(async match => ({
+  ...match, evidence: (await getEntries(match.sources)).map(source => source.data),
+})));
 const parents = parentsOf(person);
 const spouses = spousesOf(person);
 const children = childrenOf(person);
@@ -33,11 +40,11 @@ const family = [
 ].filter(({ people }) => people.length);
 ---
 
-<Page title={`${person.name} | ${config.title}`} description={`${person.name}: family, part in the story, and what the records say.`}>
-  <main data-pagefind-body data-pagefind-meta="kind:Family tree">
+<Page canonical={canonical} title={`${person.name} | ${config.title}`} description={`${person.name}: family, part in the story, and what the records say.`}>
+  <main itemscope itemtype="https://schema.org/Person" itemid={canonical} data-pagefind-body data-pagefind-meta="kind:Family tree">
     <RunningHead />
     <Trail trail={trailTo(person)} />
-    <h1>{person.name}</h1>
+    <h1 itemprop="name">{person.name}</h1>
     <p class="lede">{[person.years, relation(person)].filter(Boolean).join('. ')}</p>
     <h2 data-pagefind-ignore>Parents</h2>
     {
@@ -104,6 +111,21 @@ const family = [
         </>
       )
     }
+
+    {profiles.length > 0 && (
+      <section data-pagefind-ignore>
+        <h2>In other family histories</h2>
+        <p>These profiles describe the same person. The records below each link explain the match.</p>
+        <ul>
+          {profiles.map(profile => (
+            <li>
+              <a itemprop="sameAs" href={profile.url} rel="noreferrer">{profile.label}</a>
+              <Origins of={profile.evidence} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </main>
   <Viewer />
 </Page>

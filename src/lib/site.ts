@@ -4,8 +4,9 @@ export const at = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') 
 /** Where a passage is on its chapter's page: “Boarding house” is #boarding-house. Renaming a passage breaks links to it. */
 export const slug = (title: string) =>
   title
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f’']/g, '')
+    .normalize('NFC')
+    .replace(/\p{Script=Latin}/gu, letter => letter.normalize('NFD').replace(/\p{M}/gu, ''))
+    .replace(/[’']/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
     .replace(/^-|-$/g, '');

@@ -32,9 +32,9 @@ export function showStage() {
         return top <= middle && bottom > middle;
       });
       if (here) {
-        const hash = `#${here.id}`;
+        const hash = `#${encodeURIComponent(here.id)}`;
         if (hash !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
-      } else if (location.hash && scenes.some(s => `#${s.id}` === location.hash)) {
+      } else if (location.hash && scenes.some(s => `#${encodeURIComponent(s.id)}` === location.hash)) {
         history.replaceState(history.state, '', location.pathname + location.search);
       }
     }, 300);

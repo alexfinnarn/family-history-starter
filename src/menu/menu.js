@@ -1,7 +1,7 @@
 // Opens the menu, lists the passages of the chapter being read, and searches the site.
 const menu = document.querySelector('#menu');
 const input = menu.querySelector('#menu-search');
-const status = menu.querySelector('.menu-status');
+const searchStatus = menu.querySelector('.menu-status');
 const found = menu.querySelector('.menu-results');
 const lists = menu.querySelector('.menu-lists');
 const { base, broken } = menu.dataset;
@@ -40,12 +40,12 @@ for (const button of document.querySelectorAll('[data-menu]')) {
   });
 }
 menu.addEventListener('close', () => {
-  if (!input.value && found.hidden && !status.textContent) return;
+  if (!input.value && found.hidden && !searchStatus.textContent) return;
   input.value = '';
   found.replaceChildren();
   found.hidden = true;
   lists.hidden = false;
-  status.textContent = '';
+  searchStatus.textContent = '';
 });
 menu.querySelector('.menu-close').addEventListener('click', () => menu.close());
 menu.addEventListener('click', event => {
@@ -107,7 +107,7 @@ async function search() {
   lists.hidden = Boolean(words);
   if (!words) {
     found.hidden = true;
-    status.textContent = '';
+    searchStatus.textContent = '';
     return;
   }
   try {
@@ -129,14 +129,14 @@ async function search() {
       ),
     );
     found.hidden = !results.length;
-    status.textContent = results.length
+    searchStatus.textContent = results.length
       ? `${results.length} ${results.length === 1 ? 'place' : 'places'} to look`
       : `Nothing here for “${words}”. Try a surname, a town or one plain word.`;
   } catch {
     if (words !== input.value.trim()) return;
     found.hidden = true;
     lists.hidden = false;
-    status.textContent = broken;
+    searchStatus.textContent = broken;
   }
 }
 input.addEventListener('input', search);

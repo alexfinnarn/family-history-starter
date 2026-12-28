@@ -4,6 +4,14 @@ A website that tells a family's story through its records. The words are on one 
 
 It comes with a made-up family, the Ashes, Birches, Hazels and Rowans of Fourways, so you can see how everything works before you replace them with yours.
 
+## Start with a question
+
+Ask your AI coding assistant “Use start-family. Help me check one family memory against a record, then show me a private draft.” It can begin with a name, a photograph, a GEDCOM export or a record link. You can also follow [From one memory to one record](docs/first-record.md) yourself.
+
+Run `npm start` to see a resumable first-search checklist. Ask your assistant to check off each step with you, or edit `private/onboarding.md` yourself. Start with a name or a place. The assistant helps pick a relevant collection, offers sign-in if needed and records what actually opens. The command itself never contacts a site. This step stays local. Put raw files in `private/` and keep only approved copies in `records/`. Review what your assistant can access before sharing family material.
+
+[Connect two family sites](docs/first-record.md#connect-two-family-sites) with permanent person addresses and evidence for each confirmed match.
+
 ## See it
 
 You need [Node](https://nodejs.org/) 22.23.4 or newer.
@@ -29,7 +37,7 @@ Then open http://localhost:4321. For search to work there, run `npm run build` o
 Start with one chapter. To clear the sample family cleanly when you’re ready:
 
 - **With an AI coding assistant:** open this folder and ask it to run the `start-family` skill (`.agents/skills/start-family/SKILL.md`). It will interview you, clear the Fourways sample, and build your first chapter whether you have scans, a `.ged` export, or just names and memories.
-- **By hand:** run `npm run reset` (or `node tools/reset.mjs --yes`) to remove the sample chapters, records, `tools/make-samples.mjs`, and sample excerpt in `pages/how-we-found-it.mdx`, leaving a clean `chapters/start.mdx` ready to edit. If you delete the sample files yourself, remove the sample excerpt from `pages/how-we-found-it.mdx` too.
+- **By hand:** run `npm run reset` (or `node tools/reset.mjs --yes`) to remove the sample chapters, records, `tools/make-samples.mjs`, and sample excerpt in `pages/how-we-found-it.mdx`, leaving a clean `chapters/start.mdx` ready to edit. Even with `--yes`, reset refuses to overwrite changed sample files or an existing start chapter. Continue in place if you have already started. If you delete the sample files yourself, remove the sample excerpt from `pages/how-we-found-it.mdx` too.
 
 [Writing a chapter](docs/writing-a-chapter.md) covers every part you can use, and [Making a trailer or a short film](docs/making-a-film.md) is for when you want to put it on a screen.
 
@@ -71,3 +79,7 @@ Each push to `main` then checks, builds and publishes it. A site on GitHub Pages
 ## License
 
 The code is [MIT](LICENSE). The typeface, Libre Caslon Text, is under the SIL Open Font License. Your family's words, photographs and records stay yours.
+
+## Evaluation
+
+Run `npm run eval` to check evidence coverage. [Evaluation cases](docs/evaluations.md) also exercise the assistant’s decisions during onboarding.
