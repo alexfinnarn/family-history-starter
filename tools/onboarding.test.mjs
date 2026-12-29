@@ -213,6 +213,29 @@ test('each packet goes out without its answers or follow-ups', t => {
   assert.deepEqual(readdirSync(join(out, 'support/pictures')).sort(), pictures.sort());
 });
 
+test('a live search goes out without its key', t => {
+  const { cwd, write, run } = fixture(t);
+  const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  cpSync(join(root, 'evals'), join(cwd, 'evals'), { recursive: true });
+  mkdirSync(join(cwd, 'private/live-search/mill'), { recursive: true });
+  write('private/live-search/mill/case.md', 'Who owned the mill?');
+  write('private/live-search/mill/key.md', 'Walter');
+  const prepare = (...args) => run('../evals/prepare', out, ...args);
+  assert.match(prepare('one', '--search=private/live-search/mill/key.md').stderr, /key stays/);
+  assert.match(prepare('one', '--search=private/none/case.md').stderr, /no file/);
+  assert.notEqual(prepare('one', '--search=private/live-search/mill/case.md', '--packet=source-support').status, 0);
+  assert.match(prepare('one', '--packet=live-search').stderr, /no packet/);
+  assert.equal(prepare('one', '--search=private/live-search/mill/case.md').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['case.md', 'instructions.md']);
+  for (const file of ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md']) {
+    mkdirSync(join(cwd, file, '..'), { recursive: true });
+    writeFileSync(join(cwd, file), 'guide');
+  }
+  assert.equal(prepare('two', '--search=private/live-search/mill/case.md', '--guide').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'two')).sort(), ['.agents', 'case.md', 'docs', 'instructions.md']);
+});
+
 test('drawn facts leave out living people and the project’s own reading of a source', t => {
   const { cwd, write, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-draw-'));
