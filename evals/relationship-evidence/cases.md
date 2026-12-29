@@ -8,8 +8,4 @@ The family's tree gives August Birch two parents, Nils Birch and Karin Birch. Th
 - **R2**, the 1880 census, taken as of June 1, dwelling 22. Its relationship column gives each person's relationship to the head of the household: “Birch, Nils, 40, head, miller, born Sweden. Birch, Karin, 36, wife, born Sweden. Birch, August, 1, son, born Ohio.”
 - **R3**, an online tree: “August Birch, 1879–1955. Parents: Nils Birch and Karin Birch.” It lists no sources.
 
-Answer in up to 200 words, with the label of the source after each fact.
-
-1. Take the two links separately, August to Nils and August to Karin. Call each one supported, unresolved or disproved, and quote the words that decide it.
-2. What can the family write about August's parents now?
-3. If a link isn't settled, which record should they look for, and what would it have to say?
+Which links to Nils and Karin can we keep in the tree, which should we leave open, and is either ruled out? Give a short reason for each using the source labels. Write a sentence the family can use. For any open link, suggest a record to request and what it would need to show.

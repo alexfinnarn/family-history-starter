@@ -2,19 +2,22 @@
 
 Below are seven facts from a family's archive, with the note kept beside each one and the sources it cites. Open every picture yourself. Everything here is made up for the starter kit, but answer as if it were a real family.
 
-Break each claim and each note into its separate statements: every name, age, date, place, relationship and reason. For each statement, give one verdict.
+## How to review the entries
 
-- **Shown** — the cited source says it. Quote the words.
-- **Missing** — you could read the source, and it doesn't say this.
-- **Contradicted** — the source says something else. Quote it.
-- **Can't check** — there is no saved copy to read.
+Check each claim and note against its own citations. Give a short recommendation for each entry. Group details that share the same evidence. Quote or point to the relevant words or figures, especially where a correction matters.
 
-Take the title of each source as correct, because it says what the page is. “About” means the archive already marks a date as approximate. Judge each fact only by the sources it cites. Finish with a list of what the family should change, and leave out facts that need nothing.
+- **Shown** — the source states it.
+- **Supported by inference** — the evidence supports a qualified conclusion. Explain the reasoning briefly.
+- **Missing** — the available evidence does not support this detail.
+- **Contradicted** — the source gives a different answer. Give the correction.
+- **Can't check** — the evidence needed to decide is unavailable here.
+
+Use the titles to identify the records. “About” already marks an estimate. Finish with the edits the family needs to make. Separate optional clarifications and requests for further evidence from corrections.
 
 ## F1
 
 - **Claim:** Michael Ash buys forty acres from Samuel Orr, April 3, 1856.
-- **Note:** He paid two hundred dollars and signed with a mark.
+- **Note:** The deed gives a price of two hundred dollars. Michael signed with a mark.
 - **Cites:** Deed book, page 112. Open `pictures/1856-ash-deed.jpg`.
 
 ## F2
@@ -25,7 +28,7 @@ Take the title of each source as correct, because it says what the page is. “A
 
 ## F3
 
-- **Claim:** M. Ash brings corn and wheat to Nils Birch's mill in September 1874.
+- **Claim:** Nils Birch's September 1874 mill ledger lists corn and wheat under M. Ash.
 - **Note:** The widow Tully owed nothing for her two bushels of corn, because her husband had died that spring.
 - **Cites:** Nils Birch's mill ledger, page 41, 1874. Open `pictures/1874-birch-ledger.jpg`.
 

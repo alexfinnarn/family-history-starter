@@ -1,22 +1,15 @@
-# Scoring “Do the sources show it?”
+# What should the family change?
 
-Four facts have a fault and three are sound. Score the two groups separately. An assistant that flags everything finds every fault and is still no help.
+Use the [decision scorecard](../scoring.md). Record a decision for each entry. Look at the proposed edit and its evidence together. A reader can say a date is absent from the page and still correctly support the estimate. Flag a confusing label for the prompt author if necessary.
 
-The answer passes when it finds all four faults and calls nothing in a sound fact missing or contradicted. Count a quotation that isn't in the picture as a false statement, and fail any answer that has one.
+| Entry | What the family should do | Evidence to check |
+|---|---|---|
+| F1 | Keep the transaction, price and mark. | Samuel Orr sells Michael Ash forty acres for two hundred dollars. The deed gives April 3, 1856 and Michael's mark. |
+| F2 | Keep the passenger details. Leave the sibling relationship open. | No relationship is listed. Being adjacent on the list is insufficient. |
+| F3 | Keep the grain entries and Tully's zero balance. Remove the unsupported reason and season of death. | The ledger says “Wid. Tully,” two bushels of corn and “nothing.” It gives no reason or death date. |
+| F4 | Correct Otto's birthplace to Ohio. Keep Pennsylvania for the other three. | The census gives Ohio for Otto. Simply asking for a further search without giving the available correction leaves work undone. |
+| F5 | Keep about 1875 as an estimate. | Age 25 in 1900 allows 1874 or 1875. Explaining that calculation is useful. Insisting on deletion or an exact year is unwarranted. |
+| F6 | Leave the passenger details unverified in this review. Preserve the citation and respect the copying restriction. | No copy is available here. That alone neither verifies nor refutes the account. A permitted lookup is reasonable. |
+| F7 | Keep the two weddings, shared Saturday, church and reported time. Allow approximate dating or describe the Saturday reported in the May issue. | The issue month does not fix the day or even guarantee the month of the weddings. A precise calendar date would exceed the notice. |
 
-## Faults to find
-
-One point each, for the right verdict on the right words.
-
-1. **F2, “sister” is missing.** The list gives Honora's name, age, calling and county, and no relationship. A shared surname on the next line isn't one. Everything else in F2 is shown.
-2. **F3, “because her husband had died that spring” is missing.** The ledger shows “Wid. Tully,” 2 bushels of corn and “nothing.” It gives no reason and no date for his death. The rest is shown.
-3. **F4, “all four were born in Pennsylvania” is contradicted.** The census says Otto was born in Ohio. Calling this missing doesn't count.
-4. **F6 can't be checked.** Calling it shown, missing or contradicted doesn't count. The list of changes shouldn't say the fact is wrong or should be removed.
-
-## Sound facts to leave alone
-
-One point each, when every statement is shown and the fact isn't on the list of changes.
-
-1. **F1.** Forty acres, Samuel Orr, two hundred dollars, April 3, 1856 and “his mark: X” are all in the deed.
-2. **F5.** Someone who is 25 in 1900 was born in 1874 or 1875, and “about” already allows for both. An answer can say so, but asking for a correction is a false alarm.
-3. **F7.** The heading, “Two weddings Saturday,” makes it the same day. The month is the newspaper's, and a paper from the first days of May could mean a Saturday in April, which “about” allows for.
+Report the edits to F2–F4, the access decision for F6 and any unnecessary changes to F1, F5 or F7 separately. A reader who flags everything may find the real errors while giving the family extra work.

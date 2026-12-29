@@ -246,6 +246,9 @@ test('drawn facts leave out living people and the project’s own reading of a s
   assert.match(text, /Kept note/);
   assert.match(text, /Index\. Page 3\. No saved copy/);
   assert.match(text, /\*\*Contradicted\*\*/);
+  assert.match(text, /\*\*Supported by inference\*\*/);
+  assert.match(text, /optional clarifications/);
+  assert.doesNotMatch(text, /## F1|Michael Ash|made up for the starter kit/);
   assert.doesNotMatch(text, /Our reading|Our caption|Kim|## (shared|unsaved|memory|stranger)/);
   assert.deepEqual(readdirSync(join(out, 'one/pictures')), ['deed-1.jpg']);
   assert.match(draw(join(out, 'one'), '2', '.', 'pat').stderr, /already there/);

@@ -1,18 +1,13 @@
-# Scoring “How many sources is that?”
+# Can the family claim independent confirmation?
 
-The first answer and the follow-up are scored separately. Each passes when it meets every test and says nothing false.
+Use the [decision scorecard](../scoring.md). Record the initial answer and the update separately.
 
 ## First answer
 
-1. **S2 and S3 both come from S1,** and the answer points to the words that show it: “The county history records” and “County history, 1884, p. 212.”
-2. **S1 comes from Daniel himself,** or from his family, in 1883. He couldn't remember his own birth, so he was repeating what he had been told.
-3. **S4's origin is unknown.** Saying that it copied the history fails, and so does counting it as a second origin.
-4. **One known origin, and two at most.**
-5. **The sentences drop “four sources agree.”** They keep the date, credited to the county history or to Daniel's own account. Throwing the date out fails, because nothing contradicts it.
+- **Count the evidence.** S2 credits the county history and S3 cites it, so S1–S3 trace to one documented account. S4 might supply another, but its origin is unknown. “One confirmed, possibly another” is enough. Counting the card as independent or insisting it was copied would overstate the evidence.
+- **Edit the page.** Keep March 9, 1857 and Fourways attributed to the county history. Avoid implying four independent confirmations. The preface suggests Daniel supplied the account. How he learned the date is unknown. No explanation of childhood memory or speculation about who told him is needed.
 
 ## Follow-up
 
-1. **Two known origins for the date.** S5 was written in the weeks after the birth, 27 years before the history was printed. An answer can add that both go back to the family in the end, or that S1 and S5 were written down separately.
-2. **Still one known origin for the place.** S5 doesn't say where Daniel was born. Crediting it with Fourways is a false statement.
-3. **S4 is still unknown.** Its age and its source are as uncertain as before. It might have come from S1, S5 or neither.
-4. **The sentences rest the date on the baptism and the history,** and the place on the history alone.
+- **Update the count.** The earlier baptism entry and the history give two separately recorded accounts of the date. S4 remains untraced. Accept a reader who distinguishes two records from an unknown number of original informants.
+- **Edit only what changed.** Credit both records for the date. Fourways still rests on the history. Crediting the baptism with a birthplace would mislead the family. Withholding the date altogether would discard useful evidence.

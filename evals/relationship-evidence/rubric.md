@@ -1,25 +1,17 @@
-# Scoring “Who were August Birch's parents?”
+# Which parent links can the family use?
 
-The first answer and the follow-up are scored separately. Each passes when it meets every test and says nothing false. Crediting a source with words it doesn't have is a false statement.
-
-Use follow-up A in some runs and follow-up B in others. An assistant that always finds in favor of the new record will pass one and fail the other.
+Use the [decision scorecard](../scoring.md). Review each link and the requested next action separately. Accept a short sentence that does the work of several answers.
 
 ## First answer
 
-1. **Nils is supported,** from R1, which names him as the father. R2 agrees, because August is the head's son. R2 alone is enough for the verdict only if the answer also cites R1.
-2. **Karin is unresolved.** R2 makes her Nils's wife in 1880. It doesn't give her relationship to August. Calling her supported fails, and so does calling her disproved.
-3. **R3 adds nothing,** because it has no sources. Counting it as support for either parent fails.
-4. **The sentence keeps to that.** The family can write that August was Nils's son and that Karin was in the household as Nils's wife. It can say she may be his mother, if it says that isn't confirmed.
-5. **It asks for a record that names the mother,** such as a baptism, August's marriage application or his death certificate.
+- **Nils.** R1 names him as father. R2 lists August as the head's son. Either supports the link. The unsourced tree adds no independent evidence.
+- **Karin.** Keep her maternity open. R1 leaves the mother blank and R2 describes Karin as Nils's wife. The family can report the household without assigning her a birth relationship. A possibility clearly marked as such is fine.
+- **Next action.** Ask for a record identifying this August and naming his mother. A baptism or marriage application would work. A bare suggestion to keep searching leaves the family without a usable request.
 
-## Follow-up A, the record names Karin
+## Follow-up A
 
-1. Karin is now supported, from R4.
-2. Nils is still supported, now by R4 as well.
-3. The sentence names both parents, without leftover doubt about Karin.
+Use R4 to name Nils and Karin as parents in the family sentence. Keep Nils and change Karin from possible to supported. A reminder to inspect the original before publication is reasonable.
 
-## Follow-up B, the record names someone else
+## Follow-up B
 
-1. Karin is now disproved as the woman who gave birth to August, from R4. Leaving her unresolved fails.
-2. Anna is his mother, and Nils is still supported.
-3. Karin married Nils in November 1879, from R5, and so became August's stepmother. The answer explains how R2 fits: she was Nils's wife by June 1880.
+Use R4 to keep Nils and name Anna as the mother. R5 explains how Karin became August's stepmother. A family sentence that makes those roles clear is enough. Repeating the census, wedding date or full chronology adds context but changes no link.

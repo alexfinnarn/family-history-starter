@@ -41,8 +41,10 @@ for (const pool of [...pools].sort((a, b) => a.facts.length - b.facts.length)) {
   for (const e of pool.picked) drawn.add(e.id);
 }
 
+const template = readFileSync(join(root, 'evals/source-support/cases.md'), 'utf8');
+const instructions = template.match(/^## How to review the entries\n[\s\S]*?(?=^## F1$)/m)?.[0];
+if (!instructions) stop('Missing review instructions in evals/source-support/cases.md.');
 mkdirSync(join(folder, 'pictures'), { recursive: true });
-const instructions = readFileSync(join(root, 'evals/source-support/cases.md'), 'utf8').match(/^Break each claim[\s\S]*?(?=^## )/m)[0];
 let text = '# Do the sources show it?\n\nBelow are facts from a family’s archive, with the note kept beside each one and the sources it cites. Open every picture yourself.\n\n' + instructions;
 for (const e of events.filter(e => drawn.has(e.id))) {
   const date = [e.from, e.to].filter(Boolean).join(' to ');

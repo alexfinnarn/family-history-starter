@@ -9,8 +9,4 @@ The family's page says, “Daniel Ash was born at Fourways on March 9, 1857. Fou
 - **S3**, an online tree: “Daniel Ash, born March 9, 1857, Fourways.” Its only source is “County history, 1884, p. 212.”
 - **S4**, a typed card in the library's surname file: “ASH, Daniel, b. 9 Mar 1857, Fourways.” Nobody knows who typed it, when, or from what.
 
-Answer in up to 200 words, with the label of the source after each fact.
-
-1. Where did each of the four get the date?
-2. How many separate origins do we know of for it? How many might there be?
-3. Rewrite the family's two sentences so they are honest about this.
+A relative wants to know if the date is independently confirmed. Trace the date as far as the evidence allows for each item. How many separate accounts can we identify, and what remains uncertain? Rewrite the two sentences for the family page, showing what supports the date and place. Refer to the source labels so the family can check your work.
