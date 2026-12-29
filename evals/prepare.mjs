@@ -1,26 +1,26 @@
 // Makes one folder per run, outside the kit, so a model can't open the rubric or the archive.
 //
-//   node evals/prepare.mjs OUT_FOLDER RUN_NAME... [--guide]
-import { cpSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+//   node evals/prepare.mjs OUT_FOLDER RUN_NAME... [--packet=NAME] [--guide]
+//
+// Without --packet it prepares the four questions in evals/cases.md.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { isOutside, root, stop } from './outside.mjs';
 
-const root = realpathSync(join(import.meta.dirname, '..'));
-const guide = process.argv.includes('--guide');
-const [out, ...runs] = process.argv.slice(2).filter(arg => arg !== '--guide');
-const pictures = ['1871-birch-notice', '1874-birch-ledger', '1880-hazel-census', '1900-hazel-census', '1946-wedding-notices', '1952-supper-program'];
+const packets = readdirSync(join(root, 'evals'), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+const usage = 'Usage: node evals/prepare.mjs OUT_FOLDER RUN_NAME... [--packet=NAME] [--guide]\nPackets: ' + packets.join(', ');
+const flags = process.argv.slice(2).filter(arg => arg.startsWith('--'));
+const [out, ...runs] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+const guide = flags.includes('--guide');
+const packet = flags.find(flag => flag.startsWith('--packet='))?.slice('--packet='.length);
 const guides = ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md'];
-// Follow symlinks in the part of the path that already exists.
-const real = path => (existsSync(path) ? realpathSync(path) : dirname(path) === path ? path : join(real(dirname(path)), basename(path)));
-const isOutside = target => {
-  const rel = relative(root, real(target));
-  return isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep);
-};
-const stop = message => {
-  console.error(message);
-  process.exit(1);
-};
 
-if (!out || !runs.length) stop('Usage: node evals/prepare.mjs OUT_FOLDER RUN_NAME... [--guide]');
+if (!out || !runs.length || flags.some(flag => flag !== '--guide' && !flag.startsWith('--packet='))) stop(usage);
+if (packet != null && !packets.includes(packet)) stop('There is no packet called “' + packet + '”.\n' + usage);
+const from = join(root, 'evals', packet ?? '');
+const cases = join(from, 'cases.md');
+// The packet names every picture it needs.
+const pictures = [...new Set(readFileSync(cases, 'utf8').match(/(?<=pictures\/)[\w-]+(?=\.jpg)/g))];
 if (!isOutside(resolve(out))) stop('Choose a folder outside the kit, so the model can’t read the answers.');
 const missing = pictures.filter(name => !existsSync(join(root, 'records', name + '.jpg')));
 if (missing.length) stop('These questions need the sample family’s records. Run this from a fresh copy of the kit.');
@@ -29,8 +29,9 @@ for (const run of runs) {
   const folder = resolve(out, run);
   if (!isOutside(folder)) stop('Choose a folder outside the kit, so the model can’t read the answers.');
   if (existsSync(folder)) stop(folder + ' is already there. Choose another name.');
-  mkdirSync(join(folder, 'pictures'), { recursive: true });
-  cpSync(join(root, 'evals/cases.md'), join(folder, 'cases.md'));
+  mkdirSync(folder, { recursive: true });
+  cpSync(cases, join(folder, 'cases.md'));
+  if (pictures.length) mkdirSync(join(folder, 'pictures'));
   for (const name of pictures) cpSync(join(root, 'records', name + '.jpg'), join(folder, 'pictures', name + '.jpg'));
   for (const file of guide ? guides : []) {
     mkdirSync(dirname(join(folder, file)), { recursive: true });
@@ -38,3 +39,5 @@ for (const run of runs) {
   }
   console.log(folder);
 }
+const later = readdirSync(from).filter(name => name.startsWith('follow-up')).sort();
+if (later.length) console.log('Once it has answered, paste ' + later.map(name => 'evals/' + packet + '/' + name).join(' or ') + ' into the same conversation.');

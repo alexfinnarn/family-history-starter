@@ -22,7 +22,7 @@ Start with `npm start` and [the first record guide](docs/first-record.md). Keep 
 - `private/` — gitignored folder for raw `.ged` exports, unredacted originals, and private research notes.
 - `src/` — Astro layouts, components, styles, scripts, and search/menu code.
 - `tools/` — `check.mjs` (archive and privacy checks), `reset.mjs` (removes the sample family), and `make-samples.mjs` (draws the sample records).
-- `evals/` — optional research questions about the sample family, for trying out an AI model. See [evaluations.md](docs/evaluations.md).
+- `evals/` — optional research questions about the sample family, for trying out an AI model, and `draw.mjs`, which picks facts to check against their sources. See [evaluations.md](docs/evaluations.md).
 - `docs/` — [writing-a-chapter.md](docs/writing-a-chapter.md) and [making-a-film.md](docs/making-a-film.md).
 
 ## Commands

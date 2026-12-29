@@ -83,7 +83,7 @@ export async function check() {
     for (const person of behind) for (const parent of people[person]?.parents ?? []) behind.add(parent);
     return behind.has(id);
   };
-  for (const [id, { living, born, died, parents = [], spouses = [], sameAs = [] }] of Object.entries(people)) {
+  for (const [id, { living, born, died, parents = [], parentEvidence = {}, spouses = [], sameAs = [] }] of Object.entries(people)) {
     const where = `people.json “${id}”`;
     if (born != null && !validDate(born)) problems.push(`${where}: “born” (“${born}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
     if (died != null && !validDate(died)) problems.push(`${where}: “died” (“${died}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
@@ -92,6 +92,20 @@ export async function check() {
       need('person', parent, people, where);
       const age = year(born) - year(people[parent]?.born);
       if (age < 12 || age > 80) problems.push(`${where}: “${parent}” would have been ${age} when they were born`);
+    }
+    for (const [parent, { confidence, sources: from = [], note, disproved }] of Object.entries(parentEvidence)) {
+      const link = `${where}, parentEvidence “${parent}”`;
+      need('person', parent, people, link);
+      if (disproved && parents.includes(parent)) problems.push(`${link}: is disproved, so take them out of “parents”`);
+      if (!disproved && !parents.includes(parent)) problems.push(`${link}: isn’t in “parents”. Add them, or mark the link disproved`);
+      if (!CONFIDENCE.includes(confidence)) problems.push(`${link}: “confidence” has to be one of ${CONFIDENCE.join(', ')}`);
+      const documented = confidence === 'record' || confidence === 'published';
+      if (documented && !from.length) problems.push(`${link}: ${confidence} needs at least one source`);
+      if (confidence === 'inferred' && !note?.trim()) problems.push(`${link}: explain the inference in note`);
+      for (const source of from) {
+        if (documented) requireEvidence(source, link);
+        else need('source', source, sources, link);
+      }
     }
     for (const spouse of spouses) {
       if (spouse === id) problems.push(`${where}: can’t be married to themselves`);
