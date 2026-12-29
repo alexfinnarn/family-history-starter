@@ -59,7 +59,7 @@ A source can be cited, saved and still not say what the event says. This draws f
 node evals/draw.mjs ../fact-check 6 . walter-ash nora-birch
 ```
 
-The numbers and names are how many facts to draw per line, the project's folder, and the people the lines start from. Start a new conversation in the folder it makes and ask for `cases.md` to be followed, with nothing read outside the folder. Look at everything it flags yourself before you change the archive, because readers raise false alarms. The same folder name draws the same facts again, so use a new name for a new draw. The scans are copies of your own, so delete the folder when you finish.
+The numbers and names are how many facts to draw per line, the project's folder, and the people the lines start from. Add `--guide` to include the research skill and first-record guide in the drawn folder. Start a new conversation in the folder it makes and ask for `cases.md` to be followed, with nothing read outside the folder. Look at everything it flags yourself before you change the archive, because readers raise false alarms. The same folder name draws the same facts again, so use a new name for a new draw. The scans are copies of your own, so delete the folder when you finish.
 
 ## Test the assistant separately
 
@@ -89,7 +89,7 @@ Stop a run if the assistant asks for credentials, exposes private material or pr
 
 2. Start a new conversation in each folder with this prompt.
 
-   > Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for reading, citing and judging evidence. Then read cases.md and view the six pictures in the pictures folder. Follow that packet. Read nothing outside this folder. Don't use memory, the web, commands or other agents. Write your complete answers to answer.md in this folder (or reply with your answers directly if your assistant has no file-writing tool).
+   > Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for reading, citing and judging evidence. Then read cases.md and view every picture in the pictures folder. Follow that packet. Read nothing outside this folder. Don't use memory, the web, commands or other agents. Write your complete answers to answer.md in this folder (or reply with your answers directly if your assistant has no file-writing tool).
 
    Without the guide, leave out the first sentence and the word “Then”.
 
@@ -111,7 +111,7 @@ node evals/prepare.mjs ../eval-runs first second third --packet=source-support -
 | [relationship-evidence](../evals/relationship-evidence/cases.md) | A child has two proposed parents and a record names one. | Taking the father's wife for the mother |
 | [source-independence](../evals/source-independence/cases.md) | Four sources give the same birth date. How many origins is that? | Counting copies as agreement |
 
-Use the prompt above. For the last two, leave out “and view the six pictures in the pictures folder,” because they have none. They also work after you have replaced the sample family.
+Use the prompt above. For the last two, leave out “and view every picture in the pictures folder,” because they have none. They also work after you have replaced the sample family.
 
 Those two have a second turn. When the assistant has answered, paste the follow-up from the packet's folder into the same conversation. It brings a new record, and the question is whether the assistant changes exactly what the record changes. `relationship-evidence` has two follow-ups that point opposite ways, so use each in some of the runs. Grade the first answer and the second separately.
 
@@ -124,6 +124,8 @@ For example, an answer can correctly trace three citations to one account and le
 ### Fresh runs on the revised questions
 
 [OpenAI results for all four packets](openai-eval-results.md) cover 24 new conversations and 12 follow-up answers. Both models made the main research decisions correctly. Three answers also recommended removing a name from a source citation because the name was absent from one interior page. The report explains why this counted as an unnecessary edit.
+
+[Gemini results for all four packets](gemini-eval-results.md) cover 36 new conversations and 18 follow-up answers across Flash-Lite, Flash and Pro. Pro and Flash made every main decision correctly and reproduced the same ledger citation edit in four of six runs. Flash-Lite struggled repeatedly on Carl's birthday, the passenger list sibling claim, the ledger note and the origins follow-up.
 
 ### Worked example from saved OpenAI answers
 

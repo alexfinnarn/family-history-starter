@@ -42,11 +42,14 @@ for (const [id, p] of Object.entries(people)) {
 for (const [id, p] of Object.entries(people)) {
   for (const [parent, link] of Object.entries(p.parentEvidence ?? {})) {
     const fail = reason => failures.push(id + ', parent ' + parent + ' — ' + reason);
+    if (!Object.hasOwn(people, parent)) fail('missing person');
     if (!classified.has(link.confidence)) fail('unknown confidence');
-    if (cited(link).length !== (link.sources ?? []).length) fail('unresolved source');
+    const refs = cited(link);
+    if (refs.length !== (link.sources ?? []).length) fail('unresolved source');
     if (['record', 'published'].includes(link.confidence) && !hasLocator(link)) fail('no citation, URL or file');
     if (link.confidence === 'inferred' && !present(link.note)) fail('missing reasoning');
     if (Boolean(link.disproved) === Boolean(p.parents?.includes(parent))) fail(link.disproved ? 'disproved but still listed as a parent' : 'evidence for someone who isn’t listed as a parent');
+    if (['record', 'published'].includes(link.confidence) && refs.length && refs.every(indexHint)) reviews.push(id + ', parent ' + parent + ' — all cited titles or citations suggest an index or transcript without a saved copy');
   }
 }
 for (const e of documented) {

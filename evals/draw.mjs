@@ -1,17 +1,21 @@
 // Draws facts from a real project at random, for a fresh reader to check against their sources.
 //
-//   node evals/draw.mjs OUT_FOLDER HOW_MANY PROJECT_FOLDER PERSON_ID...
+//   node evals/draw.mjs OUT_FOLDER HOW_MANY PROJECT_FOLDER PERSON_ID... [--guide]
 //
 // Takes the same number from each person's line, back to their great-grandparents. The folder's
 // name decides the draw, so the same name draws the same facts again. Facts about living people
 // are left out, but the scans are the project's own, so keep the folder private.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import { isOutside, root, stop } from './outside.mjs';
 
-const [out, many, project, ...starts] = process.argv.slice(2);
-if (!starts.length || !(Number.isInteger(Number(many)) && Number(many) > 0)) stop('Usage: node evals/draw.mjs OUT_FOLDER HOW_MANY PROJECT_FOLDER PERSON_ID...');
+const usage = 'Usage: node evals/draw.mjs OUT_FOLDER HOW_MANY PROJECT_FOLDER PERSON_ID... [--guide]';
+const flags = process.argv.slice(2).filter(arg => arg.startsWith('--'));
+const [out, many, project, ...starts] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+const guide = flags.includes('--guide');
+const guides = ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md'];
+if (!starts.length || !(Number.isInteger(Number(many)) && Number(many) > 0) || flags.some(flag => flag !== '--guide')) stop(usage);
 const base = existsSync(join(resolve(project), 'research/archive/events.json')) ? join(resolve(project), 'research') : resolve(project);
 if (!existsSync(join(base, 'archive/events.json'))) stop('There is no archive in ' + resolve(project) + '.');
 const load = name => JSON.parse(readFileSync(join(base, 'archive', name + '.json'), 'utf8'));
@@ -64,5 +68,9 @@ for (const e of events.filter(e => drawn.has(e.id))) {
   text += '\n';
 }
 writeFileSync(join(folder, 'cases.md'), text);
+for (const file of guide ? guides : []) {
+  mkdirSync(dirname(join(folder, file)), { recursive: true });
+  cpSync(join(root, file), join(folder, file));
+}
 for (const { start, facts, picked } of pools) console.log(start + ' — ' + picked.length + ' of ' + facts.length + ' facts with a saved source');
 console.log(folder);

@@ -252,6 +252,14 @@ test('drawn facts leave out living people and the project’s own reading of a s
   assert.doesNotMatch(text, /Our reading|Our caption|Kim|## (shared|unsaved|memory|stranger)/);
   assert.deepEqual(readdirSync(join(out, 'one/pictures')), ['deed-1.jpg']);
   assert.match(draw(join(out, 'one'), '2', '.', 'pat').stderr, /already there/);
+  assert.notEqual(draw(join(out, 'bad'), '2', '.', 'pat', '--bad').status, 0);
+  for (const file of ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md']) {
+    mkdirSync(join(cwd, file, '..'), { recursive: true });
+    writeFileSync(join(cwd, file), 'guide');
+  }
+  const guided = draw(join(out, 'guided'), '2', '.', 'pat', '--guide');
+  assert.equal(guided.status, 0, guided.stderr);
+  assert.deepEqual(readdirSync(join(out, 'guided')).sort(), ['.agents', 'cases.md', 'docs', 'pictures']);
 });
 
 test('parent links tell unassessed, supported and ruled out apart', t => {
@@ -259,7 +267,7 @@ test('parent links tell unassessed, supported and ruled out apart', t => {
   write('family.config.ts', 'export default {}');
   write('archive/places.json', {});
   write('archive/events.json', []);
-  write('archive/sources.json', { register: { title: 'Register', citation: 'Entry 31' }, empty: { title: 'Nowhere' } });
+  write('archive/sources.json', { register: { title: 'Register', citation: 'Entry 31' }, idx: { title: 'Birth index', citation: 'Vol 1' }, empty: { title: 'Nowhere' } });
   const others = { lee: { name: 'Lee' }, kim: { name: 'Kim' }, ann: { name: 'Ann' } };
   const link = { confidence: 'record', sources: ['register'] };
   const both = parentEvidence => {
@@ -270,9 +278,14 @@ test('parent links tell unassessed, supported and ruled out apart', t => {
   assert.equal(good.check.status, 0, good.check.stderr);
   assert.equal(good.report.status, 0, good.report.stdout);
   assert.match(good.report.stdout, /Parent links — 1 brick, 0 frame or outline, 1 not assessed, and 1 ruled out/);
+  const indexed = both({ lee: { confidence: 'record', sources: ['idx'] } });
+  assert.equal(indexed.check.status, 0, indexed.check.stderr);
+  assert.equal(indexed.report.status, 0, indexed.report.stdout);
+  assert.match(indexed.report.stdout, /REVIEW pat, parent lee — all cited titles or citations suggest an index/);
   for (const [bad, checkSays, reportSays] of [
     [{ lee: { ...link, disproved: true } }, /take them out/, /disproved but still listed/],
     [{ ann: link }, /isn’t in “parents”/, /isn’t listed as a parent/],
+    [{ ghost: { ...link, disproved: true } }, /no person is called “ghost”/, /missing person/],
     [{ lee: { ...link, sources: ['missing'] } }, /no source is called “missing”/, /unresolved source/],
     [{ lee: { ...link, sources: ['empty'] } }, /citation, record URL or scan/, /no citation, URL or file/],
     [{ lee: { confidence: 'inferred' } }, /explain the inference/, /missing reasoning/],
