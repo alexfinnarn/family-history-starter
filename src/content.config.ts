@@ -14,6 +14,13 @@ const people = defineCollection({
     /** Who they were, when their parents and spouses don't say: “Michael’s sister”. */
     relation: z.string().optional(),
     parents: z.array(z.string()).default([]),
+    /** How you know, by the parent's id. Mark someone you ruled out `disproved` and leave them out of `parents`. */
+    parentEvidence: z.record(z.string(), z.strictObject({
+      confidence: z.enum(['record', 'published', 'family account', 'family memory', 'inferred']),
+      sources: z.array(reference('sources')).default([]),
+      note: z.string().optional(),
+      disproved: z.boolean().optional(),
+    })).default({}),
     /** Only one of the two has to list the other. */
     spouses: z.array(z.string()).default([]),
     born: z.coerce.string().optional(),

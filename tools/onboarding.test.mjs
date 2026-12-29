@@ -188,3 +188,97 @@ test('research questions go to a folder outside the kit, without the answers', t
   assert.deepEqual(readdirSync(join(out, 'two')).sort(), ['.agents', 'cases.md', 'docs', 'pictures']);
   assert.match(prepare(out, 'one').stderr, /already there/);
 });
+
+test('each packet goes out without its answers or follow-ups', t => {
+  const { cwd, run } = fixture(t);
+  const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  cpSync(join(root, 'evals'), join(cwd, 'evals'), { recursive: true });
+  const prepare = (...args) => run('../evals/prepare', out, ...args);
+  assert.match(prepare('one', '--packet=nothing').stderr, /source-support/);
+  assert.notEqual(prepare('one', '--packt=source-support').status, 0);
+  // Two packets have no pictures, so they work without the sample family.
+  const parents = prepare('parents', '--packet=relationship-evidence');
+  assert.equal(parents.status, 0);
+  assert.match(parents.stdout, /follow-up-a\.md or .*follow-up-b\.md/);
+  assert.deepEqual(readdirSync(join(out, 'parents')), ['cases.md']);
+  assert.equal(prepare('origins', '--packet=source-independence').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'origins')), ['cases.md']);
+  assert.match(prepare('support', '--packet=source-support').stderr, /fresh copy/);
+  mkdirSync(join(cwd, 'records'));
+  const pictures = [...new Set(readFileSync(join(cwd, 'evals/source-support/cases.md'), 'utf8').match(/(?<=pictures\/)[\w-]+\.jpg/g))];
+  for (const name of pictures) writeFileSync(join(cwd, 'records', name), 'sample');
+  assert.equal(prepare('support', '--packet=source-support').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'support')).sort(), ['cases.md', 'pictures']);
+  assert.deepEqual(readdirSync(join(out, 'support/pictures')).sort(), pictures.sort());
+});
+
+test('drawn facts leave out living people and the project’s own reading of a source', t => {
+  const { cwd, write, run } = fixture(t);
+  const out = mkdtempSync(join(tmpdir(), 'family-draw-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  cpSync(join(root, 'evals'), join(cwd, 'evals'), { recursive: true });
+  mkdirSync(join(cwd, 'records'));
+  write('records/deed.jpg', 'sample');
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/people.json', { pat: { name: 'Pat', parents: ['lee'] }, lee: { name: 'Lee' }, kim: { name: 'Kim', living: true }, sam: { name: 'Sam' } });
+  write('archive/sources.json', {
+    deed: { title: 'Deed', citation: 'Page 12', note: 'Our reading', files: [{ path: 'records/deed.jpg', caption: 'Our caption' }] },
+    index: { title: 'Index', citation: 'Page 3' },
+  });
+  const event = { people: ['lee'], place: 'town', from: '1870', event: 'Buys land', confidence: 'record', sources: ['deed'] };
+  write('archive/events.json', [
+    { ...event, id: 'land', approx: true, note: 'Kept note', sources: ['deed', 'index'] },
+    { ...event, id: 'shared', people: ['lee', 'kim'] },
+    { ...event, id: 'unsaved', sources: ['index'] },
+    { ...event, id: 'memory', confidence: 'family memory' },
+    { ...event, id: 'stranger', people: ['sam'] },
+  ]);
+  const draw = (...args) => run('../evals/draw', ...args);
+  assert.match(draw(join(cwd, 'inside'), '2', '.', 'pat').stderr, /outside the kit/);
+  assert.match(draw(join(out, 'none'), '2', '.', 'nobody').stderr, /nobody/);
+  const drawn = draw(join(out, 'one'), '2', '.', 'pat');
+  assert.equal(drawn.status, 0, drawn.stderr);
+  assert.match(drawn.stdout, /pat — 1 of 1 facts/);
+  const text = readFileSync(join(out, 'one/cases.md'), 'utf8');
+  assert.match(text, /## land\n/);
+  assert.match(text, /About 1870/);
+  assert.match(text, /Kept note/);
+  assert.match(text, /Index\. Page 3\. No saved copy/);
+  assert.match(text, /\*\*Contradicted\*\*/);
+  assert.doesNotMatch(text, /Our reading|Our caption|Kim|## (shared|unsaved|memory|stranger)/);
+  assert.deepEqual(readdirSync(join(out, 'one/pictures')), ['deed-1.jpg']);
+  assert.match(draw(join(out, 'one'), '2', '.', 'pat').stderr, /already there/);
+});
+
+test('parent links tell unassessed, supported and ruled out apart', t => {
+  const { write, run } = fixture(t);
+  write('family.config.ts', 'export default {}');
+  write('archive/places.json', {});
+  write('archive/events.json', []);
+  write('archive/sources.json', { register: { title: 'Register', citation: 'Entry 31' }, empty: { title: 'Nowhere' } });
+  const others = { lee: { name: 'Lee' }, kim: { name: 'Kim' }, ann: { name: 'Ann' } };
+  const link = { confidence: 'record', sources: ['register'] };
+  const both = parentEvidence => {
+    write('archive/people.json', { pat: { name: 'Pat', parents: ['lee', 'kim'], parentEvidence }, ...others });
+    return { check: run('check'), report: run('evaluate', '.', 'pat') };
+  };
+  const good = both({ lee: link, ann: { ...link, disproved: true } });
+  assert.equal(good.check.status, 0, good.check.stderr);
+  assert.equal(good.report.status, 0, good.report.stdout);
+  assert.match(good.report.stdout, /Parent links — 1 brick, 0 frame or outline, 1 not assessed, and 1 ruled out/);
+  for (const [bad, checkSays, reportSays] of [
+    [{ lee: { ...link, disproved: true } }, /take them out/, /disproved but still listed/],
+    [{ ann: link }, /isn’t in “parents”/, /isn’t listed as a parent/],
+    [{ lee: { ...link, sources: ['missing'] } }, /no source is called “missing”/, /unresolved source/],
+    [{ lee: { ...link, sources: ['empty'] } }, /citation, record URL or scan/, /no citation, URL or file/],
+    [{ lee: { confidence: 'inferred' } }, /explain the inference/, /missing reasoning/],
+    [{ lee: { confidence: 'sure' } }, /has to be one of/, /unknown confidence/],
+  ]) {
+    const { check, report } = both(bad);
+    assert.equal(check.status, 1);
+    assert.match(check.stderr, checkSays);
+    assert.equal(report.status, 1);
+    assert.match(report.stdout, reportSays);
+  }
+});

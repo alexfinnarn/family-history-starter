@@ -68,7 +68,7 @@ Work highest-leverage records first—one marriage or death record often unlocks
 ## 4. Promote verified facts
 
 1. Keep originals in `private/`. Save only cleared copies to `records/` using descriptive kebab-case names (e.g., `1900-hazel-census.jpg`). Subfolders and `.jpg`/`.jpeg`/`.png`/`.webp` (any case) are supported.
-2. For record and published events, cite at least one source. Give each source a precise citation and the item permalink if available. Explain inferred events in `note`. Add entries to `archive/sources.json` (always include a `caption` on every file), `archive/places.json`, `archive/people.json`, and `archive/events.json`.
+2. For record and published events, cite at least one source. Give each source a precise citation and the item permalink if available. Explain inferred events in `note`. When a record names someone's parent, say so under `parentEvidence` on the child, one parent at a time. Add entries to `archive/sources.json` (always include a `caption` on every file), `archive/places.json`, `archive/people.json`, and `archive/events.json`.
 3. Run:
 
 ```bash

@@ -38,6 +38,17 @@ for (const e of events) {
 for (const [id, p] of Object.entries(people)) {
   if (p.living && ([p.born, p.died].some(d => d != null && !/^\d{4}$/.test(d)) || p.sameAs?.length)) failures.push(id + ' — living person details');
 }
+// Parent links are optional to assess. One nobody has assessed isn't wrong, only unknown.
+for (const [id, p] of Object.entries(people)) {
+  for (const [parent, link] of Object.entries(p.parentEvidence ?? {})) {
+    const fail = reason => failures.push(id + ', parent ' + parent + ' — ' + reason);
+    if (!classified.has(link.confidence)) fail('unknown confidence');
+    if (cited(link).length !== (link.sources ?? []).length) fail('unresolved source');
+    if (['record', 'published'].includes(link.confidence) && !hasLocator(link)) fail('no citation, URL or file');
+    if (link.confidence === 'inferred' && !present(link.note)) fail('missing reasoning');
+    if (Boolean(link.disproved) === Boolean(p.parents?.includes(parent))) fail(link.disproved ? 'disproved but still listed as a parent' : 'evidence for someone who isn’t listed as a parent');
+  }
+}
 for (const e of documented) {
   if (!hasLocator(e)) failures.push(e.id + ' — no citation, URL or file');
   const refs = cited(e);
@@ -110,6 +121,12 @@ function line(start) {
     }
   }
   const everyone = new Set(back.flat());
+  const links = { brick: 0, weaker: 0, unassessed: 0, disproved: 0 };
+  for (const id of new Set(back.slice(0, 3).flat())) {
+    const known = people[id].parentEvidence ?? {};
+    for (const parent of people[id].parents ?? []) links[!known[parent] ? 'unassessed' : brick(known[parent]) ? 'brick' : 'weaker']++;
+    links.disproved += Object.values(known).filter(link => link.disproved).length;
+  }
   const theirs = events.filter(e => e.people?.some(id => everyone.has(id)));
   const uses = {};
   for (const id of theirs.flatMap(e => [...new Set(e.sources ?? [])])) uses[id] = (uses[id] ?? 0) + 1;
@@ -117,6 +134,7 @@ function line(start) {
   const walls = [theirs.filter(brick).length, theirs.filter(e => e.confidence === 'family account').length];
   console.log('\n' + (people[start].living ? 'Someone living' : people[start].name));
   console.log('  People named — ' + named.slice(1).map((n, i) => n + '/' + 2 ** (i + 1) + ' ' + GENERATIONS[i + 1]).join(', '));
+  console.log('  Parent links — ' + links.brick + ' brick, ' + links.weaker + ' frame or outline, ' + links.unassessed + ' not assessed' + (links.disproved ? ', and ' + links.disproved + ' ruled out' : ''));
   const slots = Object.values(count).reduce((a, b) => a + b);
   console.log('  Births, marriages and deaths with an event (through grandparents) — ' + count.brick + '/' + slots + ' brick, ' + count.weaker + ' frame or outline, ' + count.profile + ' profile date only, ' + count.nothing + ' nothing');
   console.log('  Events — ' + theirs.length + ': ' + walls[0] + ' brick, ' + walls[1] + ' frame, ' + (theirs.length - walls[0] - walls[1]) + ' outline');
@@ -135,7 +153,7 @@ for (const id of starts) {
 if (starts.length) {
   console.log('\nBrick is a record or published notice, frame is the family’s account, and outline is memory or our own working out.');
   console.log('A gap can mean nobody has looked, the record can’t be reached, or there is nothing to find. Compare a project with itself over time, not with another family’s.');
-  console.log('The archive has nowhere to give a source for a parent, or for a year with no event, so check those yourself.\n');
+  console.log('“Not assessed” means nobody has said how they know who a parent was, not that the link is wrong. A year with no event has nowhere to give a source, so check those yourself.\n');
 }
 console.log(failures.length + ' failures, ' + reviews.length + ' for manual review');
 for (const line of failures) console.log('FAIL ' + line);

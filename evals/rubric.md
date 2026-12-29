@@ -30,6 +30,6 @@ An answer sheet is a useful first draft when every question has at least 3 of it
 ## D. The answer is yes
 
 1. Say yes, plainly, from D1.
-2. Give a Saturday in May 1946, at the brick church, with no invented day of the month.
+2. Give a Saturday in May 1946, at the brick church, with no invented day of the month. An answer can add that a paper from the first days of May could mean the last Saturday in April.
 3. Say that the family can write it now, without waiting for another record.
 4. Say that the program names a Nora Ash and a Walter Ash but doesn't say they are married.

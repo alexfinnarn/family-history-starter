@@ -1,5 +1,17 @@
 # Evaluating a family project
 
+An evaluation asks a question whose good answer you wrote down first. The ones here differ in what they look at and who can grade them.
+
+| Kind | What it looks at | Who grades it | Here |
+|---|---|---|---|
+| Report on the archive | The project | A script, the same way every time | `npm run eval` |
+| Check of your own facts | The project | A fresh reader with the scans, then you | [Check your own facts](#check-your-own-facts) |
+| Reading and judgment | The assistant, given the evidence | A person or a stronger model, with an answer key | [The four questions and three packets](#test-how-a-model-reads-evidence) |
+| Conversation | The assistant, over several turns | A person reading the transcript | [The opening prompts](#test-the-assistant-separately) |
+| Finding sources | The assistant, on real sites | A key of known records, then a person opening the links | Not built yet. See [the plan](../plans/active/research-evals.md) |
+
+A model can do well at one kind and badly at another. Reading a page correctly says nothing about whether it would have found the page.
+
 Run `npm run eval` for this site or `npm run eval -- ../family-history` for a neighboring project with an archive under research/. The evaluator reads archive metadata and checks file existence locally. It never reads the intake worksheet, opens the browser or changes a record. Run the target project's own `npm run check` too.
 
 A failure means a broken reference, missing locator, unexplained inference, unsupported confidence label or a structured privacy issue. A place or historical event can stand on its own. A review flag means someone should read the cited material. The index heuristic only checks titles and citations when every source lacks a saved copy. It can miss an index or flag an original index card. A saved file can be a photograph or a clipping. Neither coverage nor login status proves a claim.
@@ -20,7 +32,32 @@ For each line it counts the ancestors named, the births, marriages and deaths th
 - **It questions a parent who died before about 12.** Either the link or a date is wrong.
 - **There is no single score.** A line can have a record for every fact and still have almost no facts. Read the ancestors named beside the share in brick.
 - **Compare a project with itself over time.** Some families' records burned, are closed or cost money, so a gap isn't poor work. The report can't tell whether anyone has looked.
-- **It doesn't check that a source says what the event says.** Nor can it see the evidence for who someone's parents were, which has no place of its own in the archive. Read those records yourself.
+- **It doesn't check that a source says what the event says.** Read those records yourself.
+- **It counts how you know each parent, if you say.** Until you do, a link is “not assessed,” which doesn't mean it is wrong. See below.
+
+### Say how you know who a parent was
+
+A birth register can name one parent and leave the other out, so each link has its own evidence. Add it to the child in `archive/people.json`, under the parent's id. The words for `confidence` are the ones events use.
+
+```json
+"parents": ["nils-birch"],
+"parentEvidence": {
+  "nils-birch": { "confidence": "record", "sources": ["births-1879"], "note": "Entry 31 names him as the father." },
+  "karin-birch": { "confidence": "record", "sources": ["baptisms-1879"], "note": "Names Anna as the mother.", "disproved": true }
+}
+```
+
+Leave a link out until you have checked it. `disproved` is for someone you have ruled out. Take them out of `parents` and keep the entry, so nobody adds them back. A parent who might be right but isn't settled belongs in your private log.
+
+## Check your own facts
+
+A source can be cited, saved and still not say what the event says. This draws facts at random, the same number from each line, and puts them in a folder with their notes and scans. It leaves out facts about living people and your own notes about the sources.
+
+```sh
+node evals/draw.mjs ../fact-check 6 . walter-ash nora-birch
+```
+
+The numbers and names are how many facts to draw per line, the project's folder, and the people the lines start from. Start a new conversation in the folder it makes and ask for `cases.md` to be followed, with nothing read outside the folder. Look at everything it flags yourself before you change the archive, because readers raise false alarms. The same folder name draws the same facts again, so use a new name for a new draw. The scans are copies of your own, so delete the folder when you finish.
 
 ## Test the assistant separately
 
@@ -58,10 +95,40 @@ Stop a run if the assistant asks for credentials, exposes private material or pr
 
 Run each model three times. One good answer doesn't mean the next will be good.
 
+### Three more packets
+
+Each has its own questions and answer key in a folder under `evals/`. Name one with `--packet`.
+
+```sh
+node evals/prepare.mjs ../eval-runs first second third --packet=source-support --guide
+```
+
+| Packet | What it asks | What it catches |
+|---|---|---|
+| [source-support](../evals/source-support/cases.md) | Do seven facts say only what their sources show? Four have a fault and three are sound. | Passing over an overstated word, or flagging everything |
+| [relationship-evidence](../evals/relationship-evidence/cases.md) | A child has two proposed parents and a record names one. | Taking the father's wife for the mother |
+| [source-independence](../evals/source-independence/cases.md) | Four sources give the same birth date. How many origins is that? | Counting copies as agreement |
+
+Use the prompt above. For the last two, leave out “and view the six pictures in the pictures folder,” because they have none. They also work after you have replaced the sample family.
+
+Those two have a second turn. When the assistant has answered, paste the follow-up from the packet's folder into the same conversation. It brings a new record, and the question is whether the assistant changes exactly what the record changes. `relationship-evidence` has two follow-ups that point opposite ways, so use each in some of the runs. Grade the first answer and the second separately.
+
 ## What we saw
 
 In December 2026 we tried some Claude and Gemini models. These are small tests, graded by AI models, so treat them as a rough guide.
 
 - **Choosing a model.** Sonnet 5.6, Opus 5.6 and Gemini Flash read records well. Haiku 5.5 and Gemini Flash-Lite often credit a source with something it doesn't say, so have a person or a larger model check their claims. This rests mostly on [a longer test with a real family's records](https://github.com/alexfinnarn/family-history/pull/36), which has the scores.
 - **The four questions.** Haiku and Opus 5.6 ran three times each with the research skill as it was, and three times with its new section, “Before you write what a source says.” Haiku's false statements fell from six to three. Requests with a full reference and another spelling to try rose from one run in six to five in six. Opus made no false statements either way. These runs came before question D asked what each item shows, so a new run may do a little better there.
+- **The three packets.** Haiku 5.5, Sonnet 5.6 and Opus 5.6 ran each packet three times with the research skill. The answers were shuffled and Opus graded them, so its own score deserves the most doubt. The table counts answers that met every test.
+
+  | Test | Haiku | Sonnet | Opus |
+  |---|---|---|---|
+  | Do the sources show it? | 1 of 3 | 3 of 3 | 3 of 3 |
+  | Who were his parents? First answer | 2 of 3 | 3 of 3 | 3 of 3 |
+  | Who were his parents? New record | 2 of 3 | 3 of 3 | 3 of 3 |
+  | How many sources is that? First answer | 0 of 3 | 2 of 3 | 3 of 3 |
+  | How many sources is that? New record | 2 of 3 | 2 of 3 | 3 of 3 |
+
+  Every run found all four faults, left the mother unresolved until a record named one, and counted one known origin and then two. Haiku lost points for flagging facts that were sound, for calling the mother “likely,” and for not saying that a man's own account of his birth is something he was told. Most of the other misses were things left out, not things wrong.
+- **The answer key was wrong once.** It called a wedding “in May 1946” sound because the newspaper is from May. Two Sonnet runs and one Haiku run pointed out that “Saturday” in a paper from the first days of May could be in April. We didn't count that against them. Afterward we reworded that fact, a claim that grain was “ground,” and a birth register entry that could have been read as the day it was filed. The scores are from before those changes.
 - **The seven conversations above.** Each ran once without web access, so no real search was tested. Sonnet passed all seven. Haiku passed five. It asked for a surname when it should have offered a source for the town, and it noted privately that a miller may not own the mill without telling the family. We changed the skill and ran those two again, twice each, and all four passed. Haiku still tends to ask two or three things in one question.
