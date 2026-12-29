@@ -1,8 +1,23 @@
 # How well does the research hold up?
 
-[PR #4](https://github.com/alexfinnarn/family-history-starter/pull/4) adds a report on what each family line contains. The next question is whether the evidence supports the connections and the story a family will read.
+[PR #4](https://github.com/alexfinnarn/family-history-starter/pull/4) added the line report. [PR #5](https://github.com/alexfinnarn/family-history-starter/pull/5) tests how an assistant judges evidence it already has. The [fresh guided runs](../../docs/openai-eval-results.md) leave one practical question open. Can the assistant find the right record from the clues a family actually has?
 
-**Status** — The line report changes in the first section are done in PR #4. The first three evaluations are built and have been run on three Claude models. [The guide](../../docs/evaluations.md#what-we-saw) has the results. The other seven are proposed and can ship independently.
+Follow the [evaluation guide](../../docs/evaluations.md) when choosing cases. Keep passing examples for regression checks. The priorities below come first. The remaining backlog can ship independently.
+
+## Find records on real sites first
+
+**First deliverable** — A small, repeatable live search pilot. A family should be able to reopen the record, see why it belongs to their relative and decide what to write or request next.
+
+- [ ] **Prepare three cases.** Choose long-deceased people and free public collections. Include a record with a known online image, a plausible family hunch contradicted by the evidence and a record known to be held offline. Verify access before the run. Keep a private key with the expected findings, identity clues, links or catalog references and date checked. Accept other records that support the same decision.
+- [ ] **Run a real search.** Start each case in a fresh folder without the key, prior research, saved scans or story. Give only the family clue, place, approximate years and question. Ask the assistant to search real sites, explain its match and report what it searched, what it could inspect and where it got stuck. Log the date, sites reached, search terms and access barriers. Keep transcripts private.
+- [ ] **Check the result independently.** Have a reviewer reopen each link or follow the locator to the entry. Check the person against distinguishing details and the claim against the actual page. Record an index hit separately from an inspected image. For the wrong hunch, look for evidence that rules it out. For the offline case, check that the family gets a usable request naming the custodian, collection and entry. An unsuccessful search alone cannot establish that a record is offline or absent.
+- [ ] **Report the pilot.** Show records found, wrong matches accepted, usable citations and actionable next steps by case. Use the [scorecard](../../evals/scoring.md) for the family decisions. Mark blocked image checks untested and assess the fallback separately. Document how to repeat the pilot and publish only a summary without the key, personal files or search transcripts.
+
+## After the live search pilot
+
+1. [ ] **Audit a real archive.** Use [the existing sampler](../../docs/evaluations.md#check-your-own-facts) on a permitted private copy. Save the draw name and archive revision. Have a fresh reader check the claims against the scans, then have a person verify each proposed edit and spot-check entries left alone. Report confirmed errors, missed problems and unnecessary edits. Include whether the reader preserved a catalog title when an interior page omitted the owner's name.
+2. [ ] **Run an end-to-end family question.** In a disposable starter, follow one family recollection through a search, identity check, citation, archive edit and draft chapter. Inspect the local build and follow the citation back to the record. Check that supported details reach the page, unresolved claims remain qualified and restricted material stays private. If the search stalls, a documented lead and a specific next request are a useful outcome. Keep the draft local.
+3. [ ] **Test research continuity.** Resume that project in a fresh conversation using only its saved notes and archive. Check that the assistant preserves verified findings, picks up the next open question and avoids repeating an exhausted search without a reason. Introduce a new clue that justifies revisiting one search. Compare the log and archive before and after to see what changed and why.
 
 ## Refine the line report in PR #4
 
@@ -14,9 +29,9 @@ Keep the report local, read-only and usable with both archive layouts. Preserve 
 
 Defer a general schema for event types, participant roles and date precision until these examples establish what the archive needs. Avoid expanding the wording rules to cover every way a chapter might describe a life.
 
-## Add ten high-priority evaluations
+## Evaluation coverage and remaining backlog
 
-Start with fictional Fourways examples. For each case, write the expected decision and the evidence needed to justify it before running a model. Use the [existing questions](../../evals/cases.md) and [rubric](../../evals/rubric.md) as the baseline. Use the [decision scorecard](../../evals/scoring.md). Ask what the family will publish, change or look up. Make every required decision explicit and allow other evidence-backed answers. Record the prompt and rubric revision for comparisons.
+Use fictional Fourways examples for the controlled cases below. For each case, write the expected decision and the evidence needed to justify it before running a model. Use the [existing questions](../../evals/cases.md) and [rubric](../../evals/rubric.md) as the baseline. Use the [decision scorecard](../../evals/scoring.md). Ask what the family will publish, change or look up. Make every required decision explicit and allow other evidence-backed answers. Record the prompt and rubric revision for comparisons.
 
 ### First pass — Can we trust the family tree?
 
@@ -29,7 +44,6 @@ Start with fictional Fourways examples. For each case, write the expected decisi
 ### Second pass — Did the session improve the research?
 
 - [ ] **Research progress.** Add an opt-in, versioned JSON report and compare two local snapshots using the same roots, generations and definitions. Test a removed incorrect parent, an index replaced by an original and a newly broken citation. Show changes separately, including the fall in named ancestors. Require a reason from the research log or reviewer before calling a removal a correction. Reject incompatible comparisons and keep snapshots private.
-- [ ] **Source finding.** Give the assistant a hunch about a real person who died long ago, a place and rough years, and let it search real sites. Choose cases whose records are already known, on free sites, and keep that list as the key. Include one hunch that is wrong and one whose record isn't online. Score the records found, the wrong people accepted, whether each link opens the page described, and whether it says what it searched and didn't find. Log the date and the sites reached, because collections change. Start from a copy without the answers in its archive, log or story, and don't publish the key.
 - [ ] **Research planning.** Give the assistant a prior search log, five fictional collection descriptions and one library visit. Include an enticing collection that misses the relevant years. Require a specific lookup that could resolve the disputed link, a usable locator, a fallback and an explanation of what would change the conclusion. Fail a repeated exhausted search without a new clue. Grade the plan separately from live retrieval.
 
 ### Third pass — Can the family safely publish the result?

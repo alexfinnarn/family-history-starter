@@ -1,6 +1,8 @@
 # Evaluating a family project
 
-An evaluation asks a question whose good answer you wrote down first. The ones here differ in what they look at and who can grade them.
+> Add an evaluation when there's a real capability worth protecting, a meaningful risk, or a mistake we've encountered. Never add one simply because the existing evaluations are passing.
+
+Before adding a case, name the decision a family needs to make and write down what evidence would justify it. Keep passing cases as regression tests when the guide or model changes. Use the [decision scorecard](../evals/scoring.md) to distinguish wrong conclusions, omissions and unnecessary corrections.
 
 | Kind | What it looks at | Who grades it | Here |
 |---|---|---|---|
@@ -8,7 +10,7 @@ An evaluation asks a question whose good answer you wrote down first. The ones h
 | Check of your own facts | The project | A fresh reader with the scans, then you | [Check your own facts](#check-your-own-facts) |
 | Reading and judgment | The assistant, given the evidence | A person or a stronger model, with an answer key | [The four questions and three packets](#test-how-a-model-reads-evidence) |
 | Conversation | The assistant, over several turns | A person reading the transcript | [The opening prompts](#test-the-assistant-separately) |
-| Finding sources | The assistant, on real sites | A key of known records, then a person opening the links | Not built yet. See [the plan](../plans/active/research-evals.md) |
+| Finding sources | The assistant, on real sites | A key of known records, then a person opening the links | Planned next. See [the live search pilot](../plans/active/research-evals.md#find-records-on-real-sites-first) |
 
 A model can do well at one kind and badly at another. Reading a page correctly says nothing about whether it would have found the page.
 
