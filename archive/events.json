@@ -8,6 +8,7 @@
   { "id": "hazel-1900", "people": ["ruth-hazel", "otto-hazel"], "place": "fourways", "from": "1900", "event": "Ruth runs a boarding house", "confidence": "record", "sources": ["census-hazel-1900"] },
   { "id": "rowan-crossing", "people": ["margaret-rowan", "elsie-rowan"], "place": "new-york", "from": "1923", "event": "Margaret and Elsie arrive from Glasgow", "confidence": "record", "sources": ["passenger-rowan-1923"] },
   { "id": "rowan-trunk", "people": ["margaret-rowan"], "place": "fourways", "from": "1923", "event": "Margaret brings a sewing machine in her trunk", "confidence": "family account" },
-  { "id": "weddings", "people": ["walter-ash", "nora-birch", "frank-hazel", "elsie-rowan"], "place": "fourways", "from": "1946-05", "event": "Two weddings in one day", "confidence": "published", "sources": ["notices-1946"] },
+  { "id": "wedding-ash", "people": ["walter-ash", "nora-birch"], "place": "fourways", "from": "1946-05", "event": "Walter and Nora are married", "confidence": "published", "sources": ["notices-1946"] },
+  { "id": "wedding-hazel", "people": ["frank-hazel", "elsie-rowan"], "place": "fourways", "from": "1946-05", "event": "Frank and Elsie are married the same day", "confidence": "published", "sources": ["notices-1946"] },
   { "id": "supper", "people": ["walter-ash", "nora-birch", "frank-hazel", "elsie-rowan"], "place": "fourways", "from": "1952-10", "event": "All four help at the church supper", "confidence": "published", "sources": ["supper-1952"] }
 ]

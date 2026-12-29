@@ -30,6 +30,7 @@ Start with `npm start` and [the first record guide](docs/first-record.md). Keep 
 - `npm run dev` — preview at `http://localhost:4321` while editing.
 - `npm run check` — runs `node tools/check.mjs` and `astro check`. Run after any `archive/`, `chapters/`, or `family.config.ts` edit.
 - `npm run build` — checks the archive, builds `dist/`, and builds the Pagefind search index.
+- `npm run eval` — evidence coverage, and what is known and missing for each line. See [evaluations.md](docs/evaluations.md).
 - `npm test` — Playwright desktop and phone checks (includes accessibility, overflow, links, and search).
 - `npm run reset` — removes the Fourways sample family and leaves a clean working starter chapter (`node tools/reset.mjs --yes` skips the prompt).
 

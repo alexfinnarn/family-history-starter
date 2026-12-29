@@ -104,6 +104,67 @@ test('evaluation separates index review, missing evidence and legitimate place-o
   assert.match(failed.stdout, /FAIL owner — missing reasoning/);
 });
 
+test('evaluation reports what is known about each line', t => {
+  const { run, write } = fixture(t);
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/sources.json', { register: { title: 'Register', citation: 'Page 8' }, bible: { title: 'Family Bible' } });
+  write('archive/people.json', {
+    pat: { name: 'Pat', parents: ['lee', 'kim'], born: '1900', living: false },
+    lee: { name: 'Lee', born: '1870' },
+    kim: { name: 'Kim', living: true },
+  });
+  const event = { place: 'town', confidence: 'record', sources: ['register'] };
+  write('archive/events.json', [
+    { ...event, id: 'pat-born', people: ['pat', 'lee'], event: 'Born to Lee' },
+    { ...event, id: 'pat-married', people: ['pat'], event: 'Pat marries', confidence: 'family account', sources: ['bible'] },
+    { ...event, id: 'lee-moved', people: ['lee'], event: 'Moves to town after her brother died' },
+  ]);
+  assert.match(run('evaluate').stdout, /Name the people the lines start from/);
+  write('family.config.ts', "export default {\n  address: 'https://example.com',\n  tree: [\n    // 'commented-out',\n    /* 'block-commented', */\n    'pat', // pat's line\n  ],\n};\n");
+  const { status, stdout } = run('evaluate');
+  assert.equal(status, 0);
+  assert.match(stdout, /2\/2 parents, 0\/4 grandparents/);
+  // Pat and Lee have three parts each and four people aren't named. Kim is living, so nothing is asked about them.
+  assert.match(stdout, /Births, marriages and deaths with an event \(through grandparents\) — 1\/18 brick, 1 frame or outline, 1 profile date only, 15 nothing/);
+  assert.match(stdout, /Pat — death\n/);
+  assert.match(stdout, /Lee — birth \(profile date only\), marriage, death, parents/);
+  assert.doesNotMatch(stdout, /Kim/);
+  assert.match(run('evaluate', '.', 'lee').stdout, /\nLee\n/);
+  assert.equal(run('evaluate', '.', 'nobody').status, 1);
+});
+
+test('evaluation questions a crowded wedding, a parent who died young and a death known only by a latest date', t => {
+  const { run, write } = fixture(t);
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/sources.json', { register: { title: 'Register', citation: 'Page 8' } });
+  write('archive/people.json', {
+    pat: { name: 'Pat', parents: ['lee', 'ann'] },
+    lee: { name: 'Lee', parents: ['sam', 'joan'], born: '1870-03-04' },
+    ann: { name: 'Ann' },
+    sam: { name: 'Sam', born: '1840', died: '1845' },
+    joan: { name: 'Joan', born: '1841', died: '1890' },
+  });
+  const event = { place: 'town', confidence: 'record', sources: ['register'] };
+  const wedding = { ...event, id: 'wedding', people: ['lee', 'ann', 'joan'], event: 'Lee and Ann are married, with Joan as a witness' };
+  const died = { ...event, id: 'lee-died', people: ['lee'], event: 'Had died by this date, when the court named an administrator' };
+  write('archive/events.json', [wedding, died]);
+  const crowded = run('evaluate', '.', 'pat');
+  assert.equal(crowded.status, 0);
+  assert.match(crowded.stdout, /REVIEW wedding — a marriage with more than two people/);
+  assert.match(crowded.stdout, /REVIEW sam — died as a child but is listed as a parent/);
+  assert.doesNotMatch(crowded.stdout, /REVIEW joan/);
+  assert.match(crowded.stdout, /1\/21 brick/);
+  assert.match(crowded.stdout, /Death known only by a latest date — Lee\n/);
+  // A full date in the profile is still only the profile's word.
+  assert.match(crowded.stdout, /Lee — birth \(profile date only\), marriage\n/);
+  // One event per couple counts for both of them, and a witness gets nothing.
+  write('archive/events.json', [{ ...wedding, people: ['lee', 'ann'] }, died]);
+  const couple = run('evaluate', '.', 'pat').stdout;
+  assert.match(couple, /3\/21 brick/);
+  assert.match(couple, /Joan — birth \(profile date only\), marriage, death \(profile date only\), parents/);
+  assert.doesNotMatch(couple, /REVIEW wedding/);
+});
+
 test('research questions go to a folder outside the kit, without the answers', t => {
   const { cwd, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
