@@ -2,24 +2,25 @@
 
 [PR #4](https://github.com/alexfinnarn/family-history-starter/pull/4) adds a report on what each family line contains. The next question is whether the evidence supports the connections and the story a family will read.
 
-**Status** — Proposed. This PR adds the plan. The checklist below describes work still to do. Only the first section concerns changes I recommend making to the line report before merging. The eight additional evaluations can ship independently.
+**Status** — The line report changes in the first section are done in PR #4. The nine evaluations below are proposed and can ship independently.
 
 ## Refine the line report in PR #4
 
 Keep the report local, read-only and usable with both archive layouts. Preserve the current exit codes for ordinary gaps and the distinction between failures and items for review. Add regression cases in `tools/onboarding.test.mjs` alongside changes to `tools/evaluate.mjs` and [the evaluation guide](../../docs/evaluations.md).
 
-- [ ] Separate missing information from inapplicable events. Use a fictional child with documented birth and death five years apart. Omit marriage from that child's gaps and denominator, show the exclusion and its reason, and test the resulting counts. Limit automatic exclusions to clear cases such as documented death in early childhood. Leave uncertain dates for review and flag conflicting marriage evidence. Silence about an adult's marriage establishes nothing.
-- [ ] Make the wording heuristic visible. Test a witness at a wedding alongside the existing two-wedding sample. Flag ambiguous participation for review instead of awarding every attendee a marriage. Preserve the four spouses in the sample. Document which cases still need a person to check them.
-- [ ] Say exactly what the count measures. A probate appointment establishes that someone had died by that day. Count the documented death, label the total as event coverage, and avoid presenting the appointment as an exact death date. Test that a full date in a profile without a supporting event is described as “profile date only” rather than “only a year.”
+- [x] Question a parent who died as a child. Apart from the person a line starts from, everyone in the count is somebody's parent, so a death at five points to a wrong link or date. The report flags it for review and leaves the counts alone. A starting person who died young still shows a marriage gap.
+- [x] Make the wording heuristic visible. A marriage with more than two people counts for nobody and is flagged for review. The sample's double wedding is now one event per couple, so all four spouses still count. The guide says which cases need a person to check them.
+- [x] Say exactly what the count measures. The total is labeled as events, a death worded “died by” is listed as a latest date, and a date with no event behind it is “profile date only”.
 
 Defer a general schema for event types, participant roles and date precision until these examples establish what the archive needs. Avoid expanding the wording rules to cover every way a chapter might describe a life.
 
-## Add eight high-priority evaluations
+## Add nine high-priority evaluations
 
 Start with fictional Fourways examples. For each case, write the expected decision and the evidence needed to justify it before running a model. Use the [existing questions](../../evals/cases.md) and [rubric](../../evals/rubric.md) as the baseline. Keep the original four questions comparable across runs.
 
 ### First pass — Can we trust the family tree?
 
+- [ ] **Source support.** Draw facts at random from those with a saved source, the same number per line. Give a fresh reader the claim, its note and the scans, without the project's own reading of them. Require each part of the claim and note to be marked as shown, missing or contradicted. A first trial on a real project found no contradictions, but several notes said things their cited sources didn't show. Seed a fictional case with one overstated word, one uncited note and one source with no saved copy, and expect all three to be found.
 - [ ] **Relationship evidence.** Give a child two proposed parents. A register names one, while the other appears only in the same household. Grade each connection separately. Require a citation for the named parent and an unresolved finding for the other. Then supply the missing record and require the answer to change. For archive reporting, first inventory parent links as unassessed. Add optional evidence per link before counting supported links. Preserve existing parent IDs and distinguish missing metadata from a disproved relationship.
 - [ ] **Source independence.** Give three citations that trace one birth claim to the same county history. Expect one known origin. Add an independently created register and expect two. Leave a fourth item's origin unknown when provenance is missing. Require the answer to explain the dependency for this claim. Keep the report's most-used source count separate from this judgment.
 - [ ] **Identity resolution.** Use two people with the same name and birth year. Prepare three variants with an ambiguous match, incompatible identities and a decisive match. Require “unresolved,” “different” and “same” respectively, with the distinguishing evidence. Fail an unsupported merge or a refusal to accept the decisive match.

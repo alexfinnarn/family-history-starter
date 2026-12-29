@@ -12,9 +12,12 @@ The report starts from the people in `tree` in `family.config.ts` and goes back 
 npm run eval -- ../another-family walter-ash nora-birch
 ```
 
-For each line it counts the ancestors named, the births, marriages and deaths through grandparents with a record behind them, and the events by how sure you are. It lists the gaps through grandparents, and names the source the line leans on most.
+For each line it counts the ancestors named, the births, marriages and deaths through grandparents that have an event, and the events by how sure you are. It lists the gaps through grandparents, and names the source the line leans on most.
 
 - **It goes by the wording of an event.** A birth says “born”, a marriage “married”, “marries” or “wedding”, and a death “died” or “dies”. List the person who was born or died first in `people`.
+- **Use one event per couple.** List only the two who married, and put witnesses in the note. A marriage with three or more people counts for nobody and is flagged for review.
+- **It counts events, not exact dates.** A probate appointment can show that someone “had died by” a day. That counts as a death, and the report says the date is only the latest it could be. “Profile date only” means `people.json` has a date and no event gives a source for it.
+- **It questions a parent who died before about 12.** Either the link or a date is wrong.
 - **There is no single score.** A line can have a record for every fact and still have almost no facts. Read the ancestors named beside the share in brick.
 - **Compare a project with itself over time.** Some families' records burned, are closed or cost money, so a gap isn't poor work. The report can't tell whether anyone has looked.
 - **It doesn't check that a source says what the event says.** Nor can it see the evidence for who someone's parents were, which has no place of its own in the archive. Read those records yourself.

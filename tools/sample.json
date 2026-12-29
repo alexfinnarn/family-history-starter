@@ -1,11 +1,11 @@
 {
-  "archive/events.json": "b771d2114ce10aa0b28277a1ba890fedf6b947a62cffd1f7cc3b74ce3ab1041f",
+  "archive/events.json": "b050bc03dcc5275caf82c846297181f8465058909315c7b3a4299a035404b8b2",
   "archive/people.json": "89e748b8e050cd6ac33306f5e3e04ad85300f0214ff95feb1533e9b7883ae75f",
   "archive/places.json": "2723fe8698737e7ec8cf40d126ef84d182394408cf67099ea976ffd03a462161",
   "archive/sources.json": "0c71a3cec9d04f85011616aa3b96e7714af8438a4c08d8b9f5539faa8fbd0331",
   "chapters/ash.mdx": "c0c8babcc6cd57cb1767d9922a5ddc041ee97980cddc98c3ca530abeddc1abea",
   "chapters/birch.mdx": "73099749f76b619bfbf8a8938dc60aef030486d9fc5d5fbaad78599fec99316f",
-  "chapters/fourways.mdx": "d046ac3581de2394100da76680e146b01d884b9c3cdd6312126a4de40cb22a97",
+  "chapters/fourways.mdx": "c0044735a3dd7e8abc388f7102f57c0b44e384783c54bdf1a66d4935f87302f2",
   "chapters/hazel.mdx": "e78f9b7cbf8c679492b70fca1a75fceb75e34f4192f03ae0d3dd0876bbc3303b",
   "chapters/rowan.mdx": "05beee2e2849b1fb93d0e73bcfb8a5b439b85eff8488eca2b6fa60050fab7909",
   "family.config.ts": "9ab812ee6aac10b485fab50cfb18c015a1fe79bb2bf7d042928660663debda71",
