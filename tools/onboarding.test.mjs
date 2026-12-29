@@ -120,12 +120,12 @@ test('evaluation reports what is known about each line', t => {
     { ...event, id: 'lee-moved', people: ['lee'], event: 'Moves to town after her brother died' },
   ]);
   assert.match(run('evaluate').stdout, /Name the people the lines start from/);
-  write('family.config.ts', "export default {\n  tree: ['pat'],\n};");
+  write('family.config.ts', "export default {\n  address: 'https://example.com',\n  tree: [\n    // 'commented-out',\n    /* 'block-commented', */\n    'pat', // pat's line\n  ],\n};\n");
   const { status, stdout } = run('evaluate');
   assert.equal(status, 0);
   assert.match(stdout, /2\/2 parents, 0\/4 grandparents/);
   // Pat and Lee have three parts each and four people aren't named. Kim is living, so nothing is asked about them.
-  assert.match(stdout, /1\/18 brick, 1 frame or outline, 1 only a year, 15 nothing/);
+  assert.match(stdout, /Births, marriages and deaths \(through grandparents\) — 1\/18 brick, 1 frame or outline, 1 only a year, 15 nothing/);
   assert.match(stdout, /Pat — death\n/);
   assert.match(stdout, /Lee — birth \(only a year\), marriage, death, parents/);
   assert.doesNotMatch(stdout, /Kim/);

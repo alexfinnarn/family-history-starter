@@ -63,7 +63,10 @@ const LIFE = { birth: /\bborn\b/i, marriage: /\b(married|marries|weds|weddings?)
 const wording = e => (e.event ?? '').replace(/\b(after|before|when|since|until|while)\b[^,;.]*/gi, '');
 const brick = e => ['record', 'published'].includes(e.confidence);
 const config = join(root, 'family.config.ts');
-const tree = existsSync(config) ? readFileSync(config, 'utf8').match(/^\s*tree:\s*\[([^\]]*)\]/m)?.[1] ?? '' : '';
+const configText = existsSync(config)
+  ? readFileSync(config, 'utf8').replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, m => (m.startsWith('/') ? '' : m))
+  : '';
+const tree = configText.match(/^\s*tree:\s*\[([^\]]*)\]/m)?.[1] ?? '';
 const starts = process.argv.length > 3 ? process.argv.slice(3) : [...tree.matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1]);
 
 /** The best evidence for one part of a life: brick, weaker, year or nothing. */
@@ -106,7 +109,7 @@ function line(start) {
   console.log('\n' + (people[start].living ? 'Someone living' : people[start].name));
   console.log('  People named — ' + named.slice(1).map((n, i) => n + '/' + 2 ** (i + 1) + ' ' + GENERATIONS[i + 1]).join(', '));
   const slots = Object.values(count).reduce((a, b) => a + b);
-  console.log('  Births, marriages and deaths — ' + count.brick + '/' + slots + ' brick, ' + count.weaker + ' frame or outline, ' + count.year + ' only a year, ' + count.nothing + ' nothing');
+  console.log('  Births, marriages and deaths (through grandparents) — ' + count.brick + '/' + slots + ' brick, ' + count.weaker + ' frame or outline, ' + count.year + ' only a year, ' + count.nothing + ' nothing');
   console.log('  Events — ' + theirs.length + ': ' + walls[0] + ' brick, ' + walls[1] + ' frame, ' + (theirs.length - walls[0] - walls[1]) + ' outline');
   console.log('  Events with a saved copy of a source — ' + theirs.filter(e => e.sources?.some(id => saved.has(id))).length + '/' + theirs.length);
   if (times > 1) console.log('  Most used source — ' + most + ', in ' + times + ' of ' + theirs.length + ' events');

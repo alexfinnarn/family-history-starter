@@ -12,7 +12,7 @@ The report starts from the people in `tree` in `family.config.ts` and goes back 
 npm run eval -- ../another-family walter-ash nora-birch
 ```
 
-For each line it counts the ancestors named, the births, marriages and deaths with a record behind them, and the events by how sure you are. It lists the gaps, and names the source the line leans on most.
+For each line it counts the ancestors named, the births, marriages and deaths through grandparents with a record behind them, and the events by how sure you are. It lists the gaps through grandparents, and names the source the line leans on most.
 
 - **It goes by the wording of an event.** A birth says “born”, a marriage “married”, “marries” or “wedding”, and a death “died” or “dies”. List the person who was born or died first in `people`.
 - **There is no single score.** A line can have a record for every fact and still have almost no facts. Read the ancestors named beside the share in brick.
