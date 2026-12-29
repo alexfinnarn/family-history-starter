@@ -119,6 +119,10 @@ Use the [same scorecard](../evals/scoring.md) for the original questions and eac
 
 For example, an answer can correctly trace three citations to one account and leave the library card open without discussing what a person remembers about being born. If it also supplies usable wording, there is nothing to deduct. If it counts the card as confirmation, that is an incorrect conclusion. If it skips the requested rewrite, that is an omission. If it tells the family to discard a well-attributed date solely because two sources are copies, that is an unnecessary correction.
 
+### Fresh runs on the revised questions
+
+[OpenAI results for all four packets](openai-eval-results.md) cover 24 new conversations and 12 follow-up answers. Both models made the main research decisions correctly. Three answers also recommended removing a name from a source citation because the name was absent from one interior page. The report explains why this counted as an unnecessary edit.
+
 ### Worked example from saved OpenAI answers
 
 An AI reviewer revisited 30 answers to the [earlier prompts](https://github.com/alexfinnarn/family-history-starter/tree/e3a0206/evals) using the decision scorecard. Each row covers three guided runs apiece from GPT-6.3 Astra and GPT-6.2 Sol at low reasoning effort. Each model received parent follow-up A once and B twice. These are the same answers reviewed again, so the figures tell us about grading. They cannot measure the effect of changing the prompts.
