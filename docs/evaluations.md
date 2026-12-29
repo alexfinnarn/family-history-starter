@@ -95,6 +95,8 @@ Stop a run if the assistant asks for credentials, exposes private material or pr
 
 3. Use the [decision scorecard](../evals/scoring.md) and [case notes](../evals/rubric.md). If you compare models, shuffle the answers first and grade one question at a time across all of them.
 
+Start each run on its own, from its folder. A helper or subagent started from inside another project can see that project's instructions and notes, and real names or places can end up in an answer about the made-up family.
+
 Run each model three times. One good answer doesn't mean the next will be good.
 
 ### Three more packets
@@ -127,6 +129,10 @@ For example, an answer can correctly trace three citations to one account and le
 
 [Gemini results for all four packets](gemini-eval-results.md) cover 36 new conversations and 18 follow-up answers across Flash-Lite, Flash and Pro. Pro and Flash made every main decision correctly and reproduced the same ledger citation edit in four of six runs. Flash-Lite struggled repeatedly on Carl's birthday, the passenger list sibling claim, the ledger note and the origins follow-up.
 
+[Claude results for all four packets](claude-eval-results.md) cover 36 new conversations and 18 follow-up answers across Haiku, Sonnet and Opus. Sonnet and Opus made every decision correctly. Haiku missed one and made smaller mistakes in several others. Those runs could see another project's instructions, which the report explains.
+
+The advice to keep a source's title was added to the research skill after all of these runs.
+
 ### Worked example from saved OpenAI answers
 
 An AI reviewer revisited 30 answers to the [earlier prompts](https://github.com/alexfinnarn/family-history-starter/tree/e3a0206/evals) using the decision scorecard. Each row covers three guided runs apiece from GPT-6.3 Astra and GPT-6.2 Sol at low reasoning effort. Each model received parent follow-up A once and B twice. These are the same answers reviewed again, so the figures tell us about grading. They cannot measure the effect of changing the prompts.
@@ -151,7 +157,7 @@ In December 2026 we tried some Claude and Gemini models. These are small tests, 
 
 - **Choosing a model.** Sonnet 5.6, Opus 5.6 and Gemini Flash read records well. Haiku 5.5 and Gemini Flash-Lite often credit a source with something it doesn't say, so have a person or a larger model check their claims. This rests mostly on [a longer test with a real family's records](https://github.com/alexfinnarn/family-history/pull/36), which has the scores.
 - **The four questions.** Haiku and Opus 5.6 ran three times each with the research skill as it was, and three times with its new section, “Before you write what a source says.” Haiku's false statements fell from six to three. Requests with a full reference and another spelling to try rose from one run in six to five in six. Opus made no false statements either way. These runs came before question D asked what each item shows, so a new run may do a little better there.
-- **The three packets.** Haiku 5.5, Sonnet 5.6 and Opus 5.6 ran each packet three times with the research skill. The answers were shuffled and Opus graded them, so its own score deserves the most doubt. The table counts answers that met every test.
+- **The three packets.** Haiku 5.5, Sonnet 5.6 and Opus 5.6 ran each packet three times with the research skill. The answers were shuffled and Opus graded them, so its own score deserves the most doubt. They were also started from inside another project and could see its instructions. The table counts answers that met every test.
 
   | Test | Haiku | Sonnet | Opus |
   |---|---|---|---|

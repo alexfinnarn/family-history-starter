@@ -51,6 +51,7 @@ Work highest-leverage records first—one marriage or death record often unlocks
 ## Before you write what a source says
 
 - **Find the words.** Before saying a source states something, find the words in that source that say it. Credit only the source that has them, even when another one agrees with the rest. A census that gives relationships gives them to the head of the household and to nobody else. An age on a certain date allows two birth years, unless the record says that date was the birthday.
+- **Keep the source’s title.** A title can come from the cover, the catalog or whoever holds the item, so one page may not show all of it. If a name in the title isn’t on the page you can see, say so and ask how it is known. Don’t take it out of the citation for that reason alone.
 - **Ask for a record so that someone else can find it.** When a relative or a library has to look, give them the place, year, collection and full reference. Add other ways the name might be spelled, and the chance that a child was entered without a name. List what to compare, such as the exact date, ages, birthplaces, parents and spouse. Say what to do if the page won’t open or doesn’t match.
 
 ## 3. Verify clippings and recordings
