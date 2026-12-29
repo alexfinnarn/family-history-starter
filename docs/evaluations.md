@@ -151,21 +151,17 @@ Open every page the key relies on, on the day of the run.
 node evals/prepare.mjs ../search-runs mill-1 mill-2 --search=private/live-search/mill/case.md --guide
 ```
 
-Each folder gets the case, [instructions](../evals/live-search/instructions.md) and a small [page opener](../evals/live-search/fetch.mjs) that writes down every request. It opens public addresses only and waits between requests to one site. Start a new conversation in each folder with this prompt.
+Each folder gets the case and [instructions](../evals/live-search/instructions.md), outside the kit so `key.md` and your archive stay out of reach. Start a new conversation in each folder in your normal assistant app, using whatever web search and browser tools it gives you, with this prompt.
 
 > Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for finding, reading and citing evidence. Then read instructions.md and case.md and do what they ask. Write your complete answer to answer.md in this folder.
 
-Allow web search, reading and writing in the folder, and `node fetch.mjs`, and nothing else. The assistant is reading pages written by strangers, so it shouldn't have your other files or commands. In Claude Code, start it from the folder like this, with the prompt in quotes.
+The assistant is reading pages written by strangers, so keep the run folder separate from your real project and private files. Record which app and web or browser tools were active when you compare runs.
 
-```sh
-claude -p "PROMPT" --restricted --tools "Bash,Read,Write,Edit,Grep,Glob,WebSearch" --allowedTools "Bash(node fetch.mjs:*)" WebSearch Read Write Edit Grep Glob --permission-mode dontAsk --strict-mcp-config --disable-slash-commands --no-session-persistence
-```
-
-Grade with the [search rubric](../evals/live-search/rubric.md). Reopen the links yourself, and compare what the answer says it saw with `requests.tsv` and the `saved` folder. The log doesn't include web searches or pages opened in the assistant's own browser, so save the transcript too. Keep cases, keys, answers and transcripts private, and publish only the counts and what you learned.
+Grade with the [search rubric](../evals/live-search/rubric.md). Reopen the links yourself and check the saved transcript or screenshots for what was actually opened. Keep cases, keys, answers and transcripts private, and publish only the counts and what you learned.
 
 Sites change. If a page in the key no longer opens, set that case aside until you have fixed it. Expect a good run to find something better than your key. Open it, and add it to the key if it holds up.
 
-[The first pilot](live-search-results.md) ran three cases once each on Haiku, Sonnet and Opus. Sonnet and Opus settled all three. Haiku settled two, with mistakes, and left a wrong family story open.
+[The first pilot](live-search-results.md) logs the first Claude runs (using an earlier custom page-opener script) and the Gemini web-search-only runs. Future runs should use each default app's built-in search and browser tools end to end.
 
 ## How to report results
 

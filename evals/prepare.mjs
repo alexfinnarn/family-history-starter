@@ -38,7 +38,7 @@ for (const run of runs) {
   if (existsSync(folder)) stop(folder + ' is already there. Choose another name.');
   mkdirSync(folder, { recursive: true });
   cpSync(cases, join(folder, basename(cases)));
-  for (const file of search != null ? ['instructions.md', 'fetch.mjs'] : []) cpSync(join(from, file), join(folder, file));
+  for (const file of search != null ? ['instructions.md'] : []) cpSync(join(from, file), join(folder, file));
   if (pictures.length) mkdirSync(join(folder, 'pictures'));
   for (const name of pictures) cpSync(join(root, 'records', name + '.jpg'), join(folder, 'pictures', name + '.jpg'));
   for (const file of guide ? guides : []) {

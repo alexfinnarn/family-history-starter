@@ -213,45 +213,7 @@ test('each packet goes out without its answers or follow-ups', t => {
   assert.deepEqual(readdirSync(join(out, 'support/pictures')).sort(), pictures.sort());
 });
 
-// Stand in for the web, so these tests need no network.
-function mockOpener(cwd) {
-  return (status, type, body, ...args) => {
-    writeFileSync(join(cwd, 'web.mjs'), `globalThis.fetch = async () => new Response(${JSON.stringify(body)}, { status: ${status}, headers: { 'content-type': '${type}' } });`);
-    return execFileSync(process.execPath, ['--import', './web.mjs', 'fetch.mjs', ...args], { cwd, encoding: 'utf8' });
-  };
-}
-
-test('equal-size downloads with the same name keep their own contents and log paths', t => {
-  const { cwd, read } = fixture(t);
-  cpSync(join(root, 'evals/live-search/fetch.mjs'), join(cwd, 'fetch.mjs'));
-  const answer = mockOpener(cwd);
-  const book = 'https://93.184.215.14/page.jpg?id=';
-  for (const n of [1, 2, 3]) answer(200, 'image/jpeg', 'scan' + n, book + n);
-  const rows = read('requests.tsv').trim().split('\n');
-  assert.equal(rows.length, 3);
-  for (const [i, file] of ['page.jpg', '2-page.jpg', '3-page.jpg'].entries()) {
-    assert.equal(read('saved/' + file), 'scan' + (i + 1));
-    assert.equal(rows[i].split('\t')[4], book + (i + 1));
-    assert.ok(rows[i].endsWith('saved/' + file));
-  }
-});
-
-test('a long OCR line shows the search hit and a usable continuation offset', t => {
-  const { cwd } = fixture(t);
-  cpSync(join(root, 'evals/live-search/fetch.mjs'), join(cwd, 'fetch.mjs'));
-  const answer = mockOpener(cwd);
-  const text = 'Heading\n' + 'x'.repeat(15000) + ' before Grove\nStreet after ' + 'y'.repeat(2000);
-  const url = 'https://93.184.215.14/book';
-  const output = answer(200, 'text/plain', text, url, '--find=Elm|grove street');
-  assert.match(output, /before Grove\nStreet after/);
-  assert.ok(output.length < 1800);
-  const [option] = output.match(/--from=\d+/);
-  assert.match(answer(200, 'text/plain', text, url, option), /Grove\nStreet after/);
-  const separated = 'Grove ' + 'x'.repeat(3000) + ' Street';
-  assert.match(answer(200, 'text/plain', separated, url, '--find=Grove Street'), /Grove .* … .* Street/);
-});
-
-test('a live search goes out without its key, and opens only public addresses', t => {
+test('a live search goes out without its key', t => {
   const { cwd, write, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
   t.after(() => rmSync(out, { recursive: true, force: true }));
@@ -265,27 +227,13 @@ test('a live search goes out without its key, and opens only public addresses', 
   assert.notEqual(prepare('one', '--search=private/live-search/mill/case.md', '--packet=source-support').status, 0);
   assert.match(prepare('one', '--packet=live-search').stderr, /no packet/);
   assert.equal(prepare('one', '--search=private/live-search/mill/case.md').status, 0);
-  assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['case.md', 'fetch.mjs', 'instructions.md']);
-  const open = (...args) => spawnSync(process.execPath, ['fetch.mjs', ...args], { cwd: join(out, 'one'), encoding: 'utf8' });
-  for (const address of ['http://127.0.0.1/', 'http://localhost/', 'http://[::1]/', 'http://192.168.1.1/', 'http://2130706433/']) {
-    const result = open(address);
-    assert.equal(result.status, 1, address);
-    assert.match(result.stderr, /not on the public web/, address);
+  assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['case.md', 'instructions.md']);
+  for (const file of ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md']) {
+    mkdirSync(join(cwd, file, '..'), { recursive: true });
+    writeFileSync(join(cwd, file), 'guide');
   }
-  assert.match(open('file:///etc/hosts').stderr, /Only plain http/);
-  assert.match(open('https://example.org/', '--bad').stderr, /Usage/);
-  const answer = mockOpener(join(out, 'one'));
-  const book = 'http://93.184.215.14/book/n12.jpg';
-  const broken = answer(500, 'text/html', 'Internal error', book, '--find=Walter Ash');
-  assert.match(broken, /says nothing about what it holds/);
-  assert.doesNotMatch(broken, /not there/);
-  assert.match(answer(200, 'text/html', '<p>Deed to Walter</p><p>Ash, 1856</p>', book, '--find=Walter Ash'), /One place has those words[^]*Ash, 1856/);
-  const either = answer(200, 'text/plain', 'Deed\nWalter Ash, 1856\nMore', book, '--find=Birch|Walter Ash');
-  assert.match(either, /One place has those words/);
-  assert.match(either, /read on with --from=5\n/);
-  assert.match(answer(200, 'text/html', '<div id="app"></div>', book), /real browser/);
-  assert.match(answer(200, 'image/jpeg', 'picture', book), /saved\/n12\.jpg/);
-  assert.equal(readFileSync(join(out, 'one/requests.tsv'), 'utf8').trim().split('\n').length, 5);
+  assert.equal(prepare('two', '--search=private/live-search/mill/case.md', '--guide').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'two')).sort(), ['.agents', 'case.md', 'docs', 'instructions.md']);
 });
 
 test('drawn facts leave out living people and the project’s own reading of a source', t => {
