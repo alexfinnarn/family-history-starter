@@ -213,6 +213,47 @@ test('each packet goes out without its answers or follow-ups', t => {
   assert.deepEqual(readdirSync(join(out, 'support/pictures')).sort(), pictures.sort());
 });
 
+test('a live search goes out without its key, and opens only public addresses', t => {
+  const { cwd, write, run } = fixture(t);
+  const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  cpSync(join(root, 'evals'), join(cwd, 'evals'), { recursive: true });
+  mkdirSync(join(cwd, 'private/live-search/mill'), { recursive: true });
+  write('private/live-search/mill/case.md', 'Who owned the mill?');
+  write('private/live-search/mill/key.md', 'Walter');
+  const prepare = (...args) => run('../evals/prepare', out, ...args);
+  assert.match(prepare('one', '--search=private/live-search/mill/key.md').stderr, /key stays/);
+  assert.match(prepare('one', '--search=private/none/case.md').stderr, /no file/);
+  assert.notEqual(prepare('one', '--search=private/live-search/mill/case.md', '--packet=source-support').status, 0);
+  assert.match(prepare('one', '--packet=live-search').stderr, /no packet/);
+  assert.equal(prepare('one', '--search=private/live-search/mill/case.md').status, 0);
+  assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['case.md', 'fetch.mjs', 'instructions.md']);
+  const open = (...args) => spawnSync(process.execPath, ['fetch.mjs', ...args], { cwd: join(out, 'one'), encoding: 'utf8' });
+  for (const address of ['http://127.0.0.1/', 'http://localhost/', 'http://[::1]/', 'http://192.168.1.1/', 'http://2130706433/']) {
+    const result = open(address);
+    assert.equal(result.status, 1, address);
+    assert.match(result.stderr, /not on the public web/, address);
+  }
+  assert.match(open('file:///etc/hosts').stderr, /Only plain http/);
+  assert.match(open('https://example.org/', '--bad').stderr, /Usage/);
+  // Stand in for the web, so the test needs no network.
+  const answer = (status, type, body, ...args) => {
+    writeFileSync(join(out, 'one/web.mjs'), `globalThis.fetch = async () => new Response(${JSON.stringify(body)}, { status: ${status}, headers: { 'content-type': '${type}' } });`);
+    return spawnSync(process.execPath, ['--import', './web.mjs', 'fetch.mjs', ...args], { cwd: join(out, 'one'), encoding: 'utf8' }).stdout;
+  };
+  const book = 'http://93.184.215.14/book/n12.jpg';
+  const broken = answer(500, 'text/html', 'Internal error', book, '--find=Walter Ash');
+  assert.match(broken, /says nothing about what it holds/);
+  assert.doesNotMatch(broken, /not there/);
+  assert.match(answer(200, 'text/html', '<p>Deed to Walter</p><p>Ash, 1856</p>', book, '--find=Walter Ash'), /One place has those words[^]*Ash, 1856/);
+  const either = answer(200, 'text/plain', 'Deed\nWalter Ash, 1856\nMore', book, '--find=Birch|Walter Ash');
+  assert.match(either, /One place has those words/);
+  assert.match(either, /read on with --from=5\n/);
+  assert.match(answer(200, 'text/html', '<div id="app"></div>', book), /real browser/);
+  assert.match(answer(200, 'image/jpeg', 'picture', book), /saved\/n12\.jpg/);
+  assert.equal(readFileSync(join(out, 'one/requests.tsv'), 'utf8').trim().split('\n').length, 5);
+});
+
 test('drawn facts leave out living people and the project’s own reading of a source', t => {
   const { cwd, write, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-draw-'));

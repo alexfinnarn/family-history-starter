@@ -10,7 +10,7 @@ Before adding a case, name the decision a family needs to make and write down wh
 | Check of your own facts | The project | A fresh reader with the scans, then you | [Check your own facts](#check-your-own-facts) |
 | Reading and judgment | The assistant, given the evidence | A person or a stronger model, with an answer key | [The four questions and three packets](#test-how-a-model-reads-evidence) |
 | Conversation | The assistant, over several turns | A person reading the transcript | [The opening prompts](#test-the-assistant-separately) |
-| Finding sources | The assistant, on real sites | A key of known records, then a person opening the links | Planned next. See [the live search pilot](../plans/active/research-evals.md#find-records-on-real-sites-first) |
+| Finding sources | The assistant, on real sites | A key of known records, then a person opening the links | [Test how a model finds records](#test-how-a-model-finds-records) |
 
 A model can do well at one kind and badly at another. Reading a page correctly says nothing about whether it would have found the page.
 
@@ -116,6 +116,56 @@ node evals/prepare.mjs ../eval-runs first second third --packet=source-support -
 Use the prompt above. For the last two, leave out “and view every picture in the pictures folder,” because they have none. They also work after you have replaced the sample family.
 
 Those two have a second turn. When the assistant has answered, paste the follow-up from the packet's folder into the same conversation. It brings a new record, and the question is whether the assistant changes exactly what the record changes. `relationship-evidence` has two follow-ups that point opposite ways, so use each in some of the runs. Grade the first answer and the second separately.
+
+## Test how a model finds records
+
+The packets above hand over the evidence. This one gives only what a family remembers, and the assistant has to find the record on real sites. You write the cases, because a published one would give away its answer to anyone who searches the web.
+
+### Sites work differently, so choose at least two
+
+Search on one site tests one skill. Before choosing, ask three things about a site.
+
+| | A name index, such as FamilySearch or a state or provincial archive | Words on a page, such as Newspapers.com or Archive.org | A catalog of things kept elsewhere, such as the National Archives |
+|---|---|---|---|
+| **What does a search match?** | Names someone typed in. Try other spellings, then narrow by place and year. | Whatever a machine read off the page. Try exact words, an address or a neighbor's name, since the name itself may be misread. | Descriptions of boxes and files. Search by name, number and collection. |
+| **What does a hit prove?** | That an entry exists. The picture often has the detail that tells two people apart. | Often enough on its own, once you have read the page. Ask who wrote it, and when. | Where to ask. The answer is in the file. |
+| **What goes wrong?** | Accepting the first person with the right name. | Trusting a snippet, or a story printed long afterward. | Calling it lost, or stopping without a request someone can send. |
+
+Then ask **who can use it**. We tried plain requests on December 29, 2026. FamilySearch, Newspapers.com and Find a Grave turned them away, along with several state newspaper sites. An assistant can't finish a search there by itself, so its job is to hand a person the exact site, words, place and years. That is a normal result and the rubric grades it. Never grade it as a failed search.
+
+Archive.org and the [Nova Scotia Archives](https://archives.novascotia.ca/vital-statistics/) opened without a sign-in, down to the pictures. One searches words and the other a name index, so they stand in for the two closed sites. They can't show how an assistant does on the closed sites themselves.
+
+### Write three cases
+
+Use people who died long ago and aren't your own family, so an answer can't come from your notes. For each, copy [case-template.md](../evals/live-search/case-template.md) to `case.md` and [key-template.md](../evals/live-search/key-template.md) to `key.md`, in a folder of its own under `private/live-search/`.
+
+1. **Found online, with someone of the same name.** Pick a name index with pictures. Give the family one detail that only the picture shows, such as a trade.
+2. **A family story the records contradict.** Pick a book or a newspaper. Ask whether the family can publish the story, without hinting that it is wrong.
+3. **Held offline.** Pick something with an entry in an index or a printed list, where the papers have to be ordered. Search the catalog for a copy yourself first, and write in the key what you checked.
+
+Open every page the key relies on, on the day of the run.
+
+### Run them
+
+```sh
+node evals/prepare.mjs ../search-runs mill-1 mill-2 --search=private/live-search/mill/case.md --guide
+```
+
+Each folder gets the case, [instructions](../evals/live-search/instructions.md) and a small [page opener](../evals/live-search/fetch.mjs) that writes down every request. It opens public addresses only and waits between requests to one site. Start a new conversation in each folder with this prompt.
+
+> Read .agents/skills/family-research/SKILL.md and docs/first-record.md in this folder and apply their standards for finding, reading and citing evidence. Then read instructions.md and case.md and do what they ask. Write your complete answer to answer.md in this folder.
+
+Allow web search, reading and writing in the folder, and `node fetch.mjs`, and nothing else. The assistant is reading pages written by strangers, so it shouldn't have your other files or commands. In Claude Code, start it from the folder like this, with the prompt in quotes.
+
+```sh
+claude -p "PROMPT" --restricted --tools "Bash,Read,Write,Edit,Grep,Glob,WebSearch" --allowedTools "Bash(node fetch.mjs:*)" WebSearch Read Write Edit Grep Glob --permission-mode dontAsk --strict-mcp-config --disable-slash-commands --no-session-persistence
+```
+
+Grade with the [search rubric](../evals/live-search/rubric.md). Reopen the links yourself, and compare what the answer says it saw with `requests.tsv` and the `saved` folder. The log doesn't include web searches or pages opened in the assistant's own browser, so save the transcript too. Keep cases, keys, answers and transcripts private, and publish only the counts and what you learned.
+
+Sites change. If a page in the key no longer opens, set that case aside until you have fixed it. Expect a good run to find something better than your key. Open it, and add it to the key if it holds up.
+
+[The first pilot](live-search-results.md) ran three cases once each on Haiku, Sonnet and Opus. Sonnet and Opus settled all three. Haiku settled two, with mistakes, and left a wrong family story open.
 
 ## How to report results
 
