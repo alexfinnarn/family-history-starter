@@ -213,6 +213,44 @@ test('each packet goes out without its answers or follow-ups', t => {
   assert.deepEqual(readdirSync(join(out, 'support/pictures')).sort(), pictures.sort());
 });
 
+// Stand in for the web, so these tests need no network.
+function mockOpener(cwd) {
+  return (status, type, body, ...args) => {
+    writeFileSync(join(cwd, 'web.mjs'), `globalThis.fetch = async () => new Response(${JSON.stringify(body)}, { status: ${status}, headers: { 'content-type': '${type}' } });`);
+    return execFileSync(process.execPath, ['--import', './web.mjs', 'fetch.mjs', ...args], { cwd, encoding: 'utf8' });
+  };
+}
+
+test('equal-size downloads with the same name keep their own contents and log paths', t => {
+  const { cwd, read } = fixture(t);
+  cpSync(join(root, 'evals/live-search/fetch.mjs'), join(cwd, 'fetch.mjs'));
+  const answer = mockOpener(cwd);
+  const book = 'https://93.184.215.14/page.jpg?id=';
+  for (const n of [1, 2, 3]) answer(200, 'image/jpeg', 'scan' + n, book + n);
+  const rows = read('requests.tsv').trim().split('\n');
+  assert.equal(rows.length, 3);
+  for (const [i, file] of ['page.jpg', '2-page.jpg', '3-page.jpg'].entries()) {
+    assert.equal(read('saved/' + file), 'scan' + (i + 1));
+    assert.equal(rows[i].split('\t')[4], book + (i + 1));
+    assert.ok(rows[i].endsWith('saved/' + file));
+  }
+});
+
+test('a long OCR line shows the search hit and a usable continuation offset', t => {
+  const { cwd } = fixture(t);
+  cpSync(join(root, 'evals/live-search/fetch.mjs'), join(cwd, 'fetch.mjs'));
+  const answer = mockOpener(cwd);
+  const text = 'Heading\n' + 'x'.repeat(15000) + ' before Grove\nStreet after ' + 'y'.repeat(2000);
+  const url = 'https://93.184.215.14/book';
+  const output = answer(200, 'text/plain', text, url, '--find=Elm|grove street');
+  assert.match(output, /before Grove\nStreet after/);
+  assert.ok(output.length < 1800);
+  const [option] = output.match(/--from=\d+/);
+  assert.match(answer(200, 'text/plain', text, url, option), /Grove\nStreet after/);
+  const separated = 'Grove ' + 'x'.repeat(3000) + ' Street';
+  assert.match(answer(200, 'text/plain', separated, url, '--find=Grove Street'), /Grove .* … .* Street/);
+});
+
 test('a live search goes out without its key, and opens only public addresses', t => {
   const { cwd, write, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-evals-'));
@@ -236,11 +274,7 @@ test('a live search goes out without its key, and opens only public addresses', 
   }
   assert.match(open('file:///etc/hosts').stderr, /Only plain http/);
   assert.match(open('https://example.org/', '--bad').stderr, /Usage/);
-  // Stand in for the web, so the test needs no network.
-  const answer = (status, type, body, ...args) => {
-    writeFileSync(join(out, 'one/web.mjs'), `globalThis.fetch = async () => new Response(${JSON.stringify(body)}, { status: ${status}, headers: { 'content-type': '${type}' } });`);
-    return spawnSync(process.execPath, ['--import', './web.mjs', 'fetch.mjs', ...args], { cwd: join(out, 'one'), encoding: 'utf8' }).stdout;
-  };
+  const answer = mockOpener(join(out, 'one'));
   const book = 'http://93.184.215.14/book/n12.jpg';
   const broken = answer(500, 'text/html', 'Internal error', book, '--find=Walter Ash');
   assert.match(broken, /says nothing about what it holds/);

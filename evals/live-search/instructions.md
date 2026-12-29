@@ -10,8 +10,8 @@ Use your own web search, and open pages with the command below. Use your own bro
 node fetch.mjs "https://example.org/search?name=Ash"
 ```
 
-- Pages come back as text, with their links and search forms. Pictures and PDFs are saved in `saved/`. Open them to look at them.
-- `--find="words"` shows only the lines around those words, which helps with a whole book, and `--find="Ash|Ashe"` looks for either. It gives a `--from=` number for reading on from each place. Read on to the end of the entry before you decide what it says. `--post="name=value&name=value"` sends a form.
+- Pages come back as text, with their links and search forms. Pictures and PDFs are saved in `saved/`. Open them to look at them. Each download gets its own filename. Match it to the request in `requests.tsv`.
+- `--find="words"` shows excerpts around the matching words, which helps with a whole book, and `--find="Ash|Ashe"` looks for either. It gives a `--from=` number for reading on from each place. Read on to the end of the entry before you decide what it says. `--post="name=value&name=value"` sends a form.
 - Archive.org keeps a book's text at `https://archive.org/download/ITEM/ITEM_djvu.txt` and one page as a picture at `https://archive.org/download/ITEM/page/nNUMBER_w1200.jpg`. That number counts scans, so it differs from the printed page number.
 
 ## Rules

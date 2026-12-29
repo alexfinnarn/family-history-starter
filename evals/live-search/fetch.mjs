@@ -6,12 +6,13 @@
 // --find prints only the lines around those words, and --find="Ash|Ashe" looks for either.
 // --from starts further into a long page.
 // Every request goes in requests.tsv. It signs in to nothing and waits between requests to one site.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 import { basename, join } from 'node:path';
 
 const PAGE = 12000;
+const EXCERPT = 1500;
 const LARGEST = 40 * 1024 * 1024;
 const PAUSE = 1500;
 const log = 'requests.tsv';
@@ -73,6 +74,36 @@ function readable(html, base) {
   return decode(text).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').replace(/\n\|/g, ' |').trim();
 }
 
+// The same URL basename can identify different scans, even at the same byte count.
+function saveDownload(filename, body) {
+  mkdirSync('saved', { recursive: true });
+  for (let n = 1; ; n++) {
+    const file = join('saved', n === 1 ? filename : n + '-' + filename);
+    try {
+      writeFileSync(file, body, { flag: 'wx' });
+      return file;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+  }
+}
+
+// Keep nearby words together. If a long OCR line separates them, show both locations.
+function excerpt(text, offset, here, parts) {
+  const last = Math.max(...parts.map(part => here.indexOf(part)));
+  const positions = parts.map(part => offset + here.lastIndexOf(part, last));
+  const start = Math.min(...positions);
+  const end = Math.max(...positions.map((pos, i) => pos + parts[i].length));
+  const from = Math.max(offset, start - 100);
+  if (end - start > EXCERPT) {
+    const radius = Math.floor(EXCERPT / (2 * parts.length));
+    const fragments = positions.map((pos, i) => ({ pos, length: parts[i].length })).sort((a, b) => a.pos - b.pos);
+    return { from, snippet: fragments.map(({ pos, length }) => text.slice(Math.max(0, pos - radius), pos + length + radius)).join(' … ') };
+  }
+  const left = Math.max(0, Math.floor((start + end - EXCERPT) / 2));
+  return { from, snippet: text.slice(left, left + EXCERPT) };
+}
+
 const post = flag('post');
 let url = URL.canParse(address) ? new URL(address) : stop('That is not a web address.');
 let response;
@@ -118,7 +149,7 @@ try {
 const body = Buffer.concat(chunks);
 const type = response.headers.get('content-type') ?? '';
 const words = flag('find');
-record(url, response.status, size, [type.split(';')[0], post ? 'sent ' + post : '', words ? 'looked for “' + words + '”' : ''].filter(Boolean).join(', '));
+const note = [type.split(';')[0], post ? 'sent ' + post : '', words ? 'looked for “' + words + '”' : ''].filter(Boolean).join(', ');
 console.log(response.status + ' ' + url.href + ' (' + (type || 'unknown type') + ', ' + size + ' bytes)');
 
 const isText = /^text\/|json|xml/.test(type) || !type;
@@ -127,12 +158,18 @@ if (response.ok && (!isText || flag('save'))) {
   const endings = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'application/pdf': '.pdf' };
   const name = basename(flag('save') || new URL(address).pathname).replace(/[^\w.-]/g, '-').replace(/^\.+/, '') || 'file';
   const end = endings[type.split(';')[0]] ?? '';
-  mkdirSync('saved', { recursive: true });
-  let file = join('saved', name.toLowerCase().endsWith(end) ? name : name + end);
-  for (let n = 2; existsSync(file) && statSync(file).size !== size; n++) file = join('saved', n + '-' + basename(file));
-  writeFileSync(file, body);
+  const filename = name.toLowerCase().endsWith(end) ? name : name + end;
+  let file;
+  try {
+    file = saveDownload(filename, body);
+  } catch (error) {
+    record(url, response.status, size, note + ', save failed: ' + error.code);
+    throw error;
+  }
+  record(url, response.status, size, note + ', saved as ' + file);
   console.log('Saved as ' + file + '. Open that file to look at it.');
 } else {
+  record(url, response.status, size, note);
   const raw = body.toString('utf8');
   const text = /html/.test(type) ? readable(raw, url) : raw;
   if (response.ok && /html/.test(type) && text.length < 200) console.log('This page has almost no text. It may need a real browser.');
@@ -140,14 +177,23 @@ if (response.ok && (!isText || flag('save'))) {
     const lines = text.split('\n');
     const choices = words.toLowerCase().split('|').map(choice => choice.trim().split(/\s+/)).filter(([first]) => first);
     // Scanned text often has extra spaces, or breaks a name across two lines.
-    const near = lines.map((_, i) => i).filter(i => {
-      const here = (lines[i] + ' ' + (lines[i + 1] ?? '')).toLowerCase();
-      return choices.some(parts => parts.every(part => here.includes(part)) && parts.some(part => lines[i].toLowerCase().includes(part)));
-    });
-    console.log(near.length ? (near.length === 1 ? 'One place has' : near.length + ' places have') + ' those words.' + (near.length > 25 ? ' Here are the first 25.' : '') : 'Those words are not there.');
-    const starts = [0];
-    for (const line of lines) starts.push(starts.at(-1) + line.length + 1);
-    for (const i of near.slice(0, 25)) console.log('\nline ' + (i + 1) + ', read on with --from=' + starts[i] + '\n' + lines.slice(Math.max(0, i - 3), i + 6).join('\n').slice(0, 1500));
+    const hits = [];
+    let count = 0;
+    let offset = 0;
+    for (const [i, line] of lines.entries()) {
+      const here = (line + ' ' + (lines[i + 1] ?? '')).toLowerCase();
+      const parts = choices.find(parts => parts.every(part => here.includes(part)) && parts.some(part => here.indexOf(part) < line.length));
+      if (parts) {
+        count++;
+        if (hits.length < 25) {
+          const { from, snippet } = excerpt(text, offset, here, parts);
+          hits.push('\nline ' + (i + 1) + ', read on with --from=' + from + '\n' + snippet);
+        }
+      }
+      offset += line.length + 1;
+    }
+    console.log(count ? (count === 1 ? 'One place has' : count + ' places have') + ' those words.' + (count > 25 ? ' Here are the first 25.' : '') : 'Those words are not there.');
+    for (const hit of hits) console.log(hit);
   } else {
     const from = Math.max(0, Number(flag('from')) || 0);
     console.log(text.slice(from, from + PAGE));
