@@ -21,16 +21,16 @@ Start with `npm start` and [the first record guide](docs/first-record.md). Keep 
 - `pages/` — non-chapter pages such as `how-we-found-it.mdx`.
 - `private/` — gitignored folder for raw `.ged` exports, unredacted originals, and private research notes.
 - `src/` — Astro layouts, components, styles, scripts, and search/menu code.
-- `tools/` — `check.mjs` (archive and privacy checks), `reset.mjs` (removes the sample family), and `make-samples.mjs` (draws the sample records).
-- `evals/` — optional research questions about the sample family, for trying out an AI model, and `draw.mjs`, which picks facts to check against their sources. See [evaluations.md](docs/evaluations.md).
-- `docs/` — [writing-a-chapter.md](docs/writing-a-chapter.md) and [making-a-film.md](docs/making-a-film.md).
+- `tools/` — `check.mjs` (archive and privacy checks), `start.mjs` (the first-search checklist), `evaluate.mjs` (the evidence report), `reset.mjs` (removes the sample family), and `make-samples.mjs` (draws the sample records).
+- `evals/` — optional research questions about the sample family, for trying out an AI model, and `draw.mjs`, which picks facts to check against their sources. [evals/README.md](evals/README.md) says how to run them. What we found goes in [evals/results/](evals/results/README.md), never in `docs/`.
+- `docs/` — guides for the family: [first-record.md](docs/first-record.md), [writing-a-chapter.md](docs/writing-a-chapter.md), [checking-your-archive.md](docs/checking-your-archive.md) and [making-a-film.md](docs/making-a-film.md).
 
 ## Commands
 
 - `npm run dev` — preview at `http://localhost:4321` while editing.
-- `npm run check` — runs `node tools/check.mjs` and `astro check`. Run after any `archive/`, `chapters/`, or `family.config.ts` edit.
+- `npm run check` — runs `node tools/check.mjs`, the tests in `tools/onboarding.test.mjs`, and `astro check`. Run after any `archive/`, `chapters/`, or `family.config.ts` edit.
 - `npm run build` — checks the archive, builds `dist/`, and builds the Pagefind search index.
-- `npm run eval` — evidence coverage, and what is known and missing for each line. See [evaluations.md](docs/evaluations.md).
+- `npm run eval` — evidence coverage, and what is known and missing for each line. See [checking-your-archive.md](docs/checking-your-archive.md).
 - `npm test` — Playwright desktop and phone checks (includes accessibility, overflow, links, and search).
 - `npm run reset` — removes the Fourways sample family and leaves a clean working starter chapter (`node tools/reset.mjs --yes` skips the prompt).
 

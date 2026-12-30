@@ -46,6 +46,22 @@ Dates are `1880`, `1880-06` or `1880-06-04`. Mark anyone alive with `"living": t
 - `family memory`: something remembered.
 - `inferred`: worked out from other facts. Say how in the event's `note`.
 
+For a rough date, add `"approx": true` and the site puts “About” in front of it. For something that lasted, add `to` with the date it ended.
+
+### Say how you know who a parent was
+
+A birth register can name one parent and leave the other out, so each link has its own evidence. Add it to the child in `archive/people.json`, under the parent's id. The words for `confidence` are the ones events use.
+
+```json
+"parents": ["nils-birch"],
+"parentEvidence": {
+  "nils-birch": { "confidence": "record", "sources": ["births-1879"], "note": "Entry 31 names him as the father." },
+  "karin-birch": { "confidence": "record", "sources": ["baptisms-1879"], "note": "Names Anna as the mother.", "disproved": true }
+}
+```
+
+Leave a link out until you have checked it. `disproved` is for someone you have ruled out. Take them out of `parents` and keep the entry, so nobody adds them back. A parent who might be right but isn't settled belongs in your private log.
+
 ## 3. Start the chapter
 
 ```mdx
@@ -99,7 +115,7 @@ Leave the blank lines around the words, or they won't be read as paragraphs. Any
 |---|---|
 | `<Scene title people turn>` | One passage. `people` lists the ids of everyone it names, with spaces between, so the family tree can link to it. On a phone its words come first and its picture after, so `turn` says in a few words what's coming. |
 | `<Source id>` | Links words to their record. `page="…"` opens another of the source's files, and `link="…"` goes to one of its extra `links`. |
-| `<Excerpt source words>` | Part of a saved page. `box` is the part to show, `marks` are the phrases to mark, `label` replaces the caption, and `more` changes the link text (default “See the whole page”). For a photograph, omit `box`/`marks` and pass `alt="…"` and `more="See full size"`. |
+| `<Excerpt source words>` | Part of a saved page. `page="…"` picks another of the source's files, by its name without `records/` or the ending. `box` is the part to show, `marks` are the phrases to mark, `label` replaces the caption, and `more` changes the link text (default “See the whole page”). For a photograph, omit `box`/`marks` and pass `alt="…"` and `more="See full size"`. |
 | `<Noted source title>` | Your notes from a record you've read but can't show. It shows the page by itself once the source has a file. |
 | `<Wanted chapter passage>` | An empty frame for something only a relative could have, with a link that starts an email. The passage has to be in the chapter's `gaps`. |
 
