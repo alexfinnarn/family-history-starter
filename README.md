@@ -82,6 +82,6 @@ The code is [MIT](LICENSE). The typeface, Libre Caslon Text, is under the SIL Op
 
 ## Evaluation
 
-Run `npm run eval` to check evidence coverage and see how much is known about each line of the family. [Checking your archive](docs/checking-your-archive.md) explains the report, and how to have some facts checked against their scans.
+Run `npm run eval` to check evidence coverage and see how much is known about each line of the family. [Checking your archive](docs/checking-your-archive.md) says when a family history is ready to share, and how to check each part.
 
 [Testing an AI model](evals/README.md) has optional tests of the model you plan to use, and [the results](evals/results/README.md) say what we saw when we tried some.

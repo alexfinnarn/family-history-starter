@@ -4,14 +4,7 @@ A family should be able to tell when their site is ready to share. Most of `eval
 
 ## What done means
 
-Records burn, stay closed or cost money, so done can't mean that every fact was found. It means that what the site says holds up, and what it can't say is marked as open.
-
-1. **Every line goes back as far as it can.** Each one reaches three generations behind the person it starts from, or says why it stops. Every parent link says how the family knows.
-2. **The stories hold up.** There are at least two chapters worth sharing, and nothing in them goes further than its records.
-3. **Every empty frame is accounted for.** Each frame has a real picture, a labeled drawing, a note on a record you can't repost, or an open request listed on **Help fill the gaps** (`/help/`). Requests to relatives can stay open, because some of those pictures may not exist.
-4. **The checks pass, and a person signs off.** Automated checks (archive links, build, SSNs and `private/` files) pass, a person has read what the record checks flagged, and once the project is far enough along, a person answers the judgment calls a script or model can't make—such as whether someone outside the family can read a chapter and tell the story back.
-
-There is no score. A project can meet all four with a line that stops early, as long as it says why.
+[Checking your archive](../../docs/checking-your-archive.md#when-is-it-done) has the four-part definition and the steps for each check.
 
 ## What we have
 
@@ -32,7 +25,7 @@ Do these in order. The chapter check comes first because nothing covers it now a
 - [x] **3. Account for empty frames.** Have `npm run eval` list every `<Wanted>` frame by chapter so the family can see every open request in one place and verify it is listed in `gaps` (and therefore on **Help fill the gaps**). Say plainly when a project uses another layout without `chapters/`. Never treat an accounted-for `<Wanted>` as a failure. **Done when** the report lists the sample's open frames without flagging them as errors.
 - [x] **4. Trim living-person filtering and report skipped facts in `draw.mjs`.** Print how many facts on each line have no saved scan alongside each draw, so nobody mistakes a clean draw for a check of the whole line. Drop the living-person filter from `evals/draw.mjs`, and remove over-strict living-person rules from `tools/check.mjs` and `tools/evaluate.mjs` while keeping practical CI safety checks (SSNs, tracked `private/` files, and `.ged` files). Update what repeats the old rules: `AGENTS.md`, the README, the [archive](../../docs/checking-your-archive.md) and [chapter](../../docs/writing-a-chapter.md) guides, the family-research skill and the tests in `tools/onboarding.test.mjs`. **Done when** `draw.mjs` prints the unscanned count and living people are no longer filtered out or blocked by date-precision rules.
 - [x] **5. Add a light “ready to share” checklist.** Put one plain checklist in `private/ready-to-share.md` (alongside `private/onboarding.md`) covering the four parts above, without extra hash-tracking machinery. Group the hard-to-automate human checks together at the bottom—to ask the author only after the automated checks and record reviews are far enough along (for example: *I read what the chapter check flagged*, *someone who didn't know the story read each chapter and could tell it back*, and *every open frame on Help fill the gaps is intentional*). **Done when** a family can open one file, see what is left, and sign off in plain language. *Built, with `evals/chapter-review.md` as the form a reader fills in for each chapter.*
-- [ ] **6. Update the guide.** Put the definition above and the steps for each check in [Checking your archive](../../docs/checking-your-archive.md), and point the `start-family` skill to it. Then replace the definition here with a link so it lives in one place.
+- [x] **6. Update the guide.** Put the definition above and the steps for each check in [Checking your archive](../../docs/checking-your-archive.md), and point the `start-family` skill to it. Then replace the definition here with a link so it lives in one place.
 
 ## Separate the kit from the family's project
 
