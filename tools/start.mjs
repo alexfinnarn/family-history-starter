@@ -60,6 +60,50 @@ One row per collection. Record public, offline, signed in, needed or skipped. Di
   if (error.code !== 'EEXIST') throw error;
 });
 
+await writeFile(new URL('private/ready-to-share.md', root), `# Ready to share?
+
+Check each line with [x] when it is true, and add the date. There is no score, and a line of the family can stop early as long as it says why. If a chapter changes later, uncheck its line and check it again.
+
+## The family lines
+
+Run \`npm run eval\` and read “Going back” for each line.
+
+- [ ] Every line reaches three generations back, or \`missingParents\` in \`archive/people.json\` says why it stops
+- [ ] Every parent link says how we know, in \`parentEvidence\`
+- [ ] A fresh reader compared some facts with their scans. Run \`node evals/draw.mjs ../fact-check 6 . PERSON_ID\` with the ids in \`tree\` in \`family.config.ts\`
+
+## The stories
+
+Run \`node evals/chapter.mjs ../chapter-check-ash chapters/ash.mdx\` with your own chapter's name. Start a new conversation in the folder it makes and ask for \`cases.md\` to be followed, with nothing read outside the folder. Copy the first line below for each chapter.
+
+- [ ] Chapter NAME was checked against its records on DATE
+- [ ] There are at least two chapters worth sharing
+
+## The empty frames
+
+- [ ] Every frame has a real picture, a labeled drawing, a note on a record we can't show, or a request on “Help fill the gaps”. \`npm run eval\` lists the open ones
+
+## The automatic checks
+
+- [ ] \`npm run check\`, \`npm run build\` and \`npm test\` all pass
+
+## Only a person can answer these
+
+Leave these until most of the lines above are checked.
+
+- [ ] I read everything the chapter and fact checks flagged, and fixed it or decided it can stay
+- [ ] Someone who didn't know the story filled in \`evals/chapter-review.md\` for each chapter, and could tell it back
+- [ ] A relative who knows the story filled one in too
+- [ ] I decided what to change from their answers, and made those changes
+- [ ] Every open request on “Help fill the gaps” is there on purpose
+- [ ] I'm happy for the family to see this
+
+Signed off by:
+Date:
+`, { flag: 'wx' }).catch(error => {
+  if (error.code !== 'EEXIST') throw error;
+});
+
 // Only print the fixed prompts. Answers and account notes stay out of terminal logs.
 const lines = new Set((await readFile(checklist, 'utf8')).split(/\r?\n/).map(line => line.trim().replace('[X]', '[x]')));
 const done = rows.map(row => lines.has(row.replace('[ ]', '[x]')));
@@ -71,5 +115,6 @@ steps.forEach((step, i) => console.log(`[${done[i] ? 'x' : ' '}] ${step}`));
 const next = done.indexOf(false);
 console.log(next < 0 ? 'Checklist complete. Recheck access when resuming a search.' : 'Next suggestion — ' + steps[next]);
 console.log(`Ask your assistant to use start-family or edit private/onboarding.md yourself.
+When the story is nearly done, private/ready-to-share.md lists what is left to check.
 Keep originals in private/ and search results in private/research-log.md.
 See docs/first-record.md. This command does not check live sign-ins or send data.`);

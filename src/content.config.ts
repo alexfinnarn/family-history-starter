@@ -21,6 +21,8 @@ const people = defineCollection({
       note: z.string().optional(),
       disproved: z.boolean().optional(),
     })).default({}),
+    /** Why a parent isn't named. Leave it out until somebody has looked. */
+    missingParents: z.strictObject({ why: z.enum(['not-looked', 'not-found', 'cant-reach']), note: z.string().optional() }).optional(),
     /** Only one of the two has to list the other. */
     spouses: z.array(z.string()).default([]),
     born: z.coerce.string().optional(),

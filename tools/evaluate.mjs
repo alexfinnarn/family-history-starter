@@ -3,7 +3,7 @@
 //   node tools/evaluate.mjs [PROJECT_FOLDER] [PERSON_ID...]
 //
 // The report on each line starts from the people named, or from `tree` in family.config.ts.
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(process.argv[2] ?? join(import.meta.dirname, '..'));
@@ -33,10 +33,14 @@ for (const e of events) {
   if (!Object.hasOwn(places, e.place) || !Array.isArray(e.people) || e.people.some(id => !Object.hasOwn(people, id))) fail('missing person or place');
   if (cited(e).length !== (e.sources ?? []).length) fail('unresolved source');
   if (e.confidence === 'inferred' && !present(e.note)) fail('missing reasoning');
-  if (e.people?.some(id => people[id]?.living) && [e.from, e.to].some(d => d != null && !/^\d{4}$/.test(d))) fail('living person date');
 }
+// Why someone's parents aren't named, from missingParents in people.json. Without it, the search still counts as open.
+const WHY = { 'not-looked': 'nobody has looked', 'not-found': 'looked and not found', 'cant-reach': 'can’t reach the record' };
 for (const [id, p] of Object.entries(people)) {
-  if (p.living && ([p.born, p.died].some(d => d != null && !/^\d{4}$/.test(d)) || p.sameAs?.length)) failures.push(id + ' — living person details');
+  if (p.living && p.sameAs?.length) failures.push(id + ' — a profile link for someone living');
+  if (p.missingParents == null) continue;
+  if (!Object.hasOwn(WHY, p.missingParents.why)) failures.push(id + ' — unknown reason for missing parents');
+  if ((p.parents?.length ?? 0) > 1) failures.push(id + ' — both parents are named, so none are missing');
 }
 // Parent links are optional to assess. One nobody has assessed isn't wrong, only unknown.
 for (const [id, p] of Object.entries(people)) {
@@ -103,13 +107,21 @@ function line(start) {
   while (back.length < GENERATIONS.length) back.push(back.at(-1).flatMap(id => people[id].parents ?? []).filter(id => Object.hasOwn(people, id)));
   const named = back.map((ids, i) => Math.min(ids.length, 2 ** i));
   const count = { brick: 0, weaker: 0, profile: 0, nothing: 0 };
-  const gaps = [], latest = [];
+  const gaps = [], latest = [], look = [], stopped = [];
   // The first three generations are seven people. Someone nobody has named is missing all three parts.
   for (const [i, ids] of back.slice(0, 3).entries()) {
     count.nothing += (2 ** i - named[i]) * 3;
     for (const id of new Set(ids)) {
-      if (people[id].living) continue;
+      const parents = people[id].parents?.length ?? 0;
+      const { why, note } = people[id].missingParents ?? {};
+      const reason = (WHY[why] ?? 'no reason given') + (present(note) ? ': ' + note.trim().replace(/\.$/, '') : '');
+      if (parents < 2) (['not-found', 'cant-reach'].includes(why) ? stopped : look).push(people[id].name);
+      // Someone living has no death to look for, so only their parents are asked about.
       const missing = [];
+      if (people[id].living) {
+        if (parents < 2) gaps.push('  ' + people[id].name + ' — ' + (parents ? 'one parent' : 'parents') + ' (' + reason + ')');
+        continue;
+      }
       for (const part of Object.keys(LIFE)) {
         const found = evidence(id, part);
         count[found]++;
@@ -118,8 +130,7 @@ function line(start) {
       }
       const deaths = events.filter(e => e.people?.[0] === id && LIFE.death.test(wording(e)));
       if (deaths.length && deaths.every(e => /\bdied by\b/i.test(e.event))) latest.push(people[id].name);
-      const parents = people[id].parents?.length ?? 0;
-      if (parents < 2) missing.push(parents ? 'one parent' : 'parents');
+      if (parents < 2) missing.push((parents ? 'one parent' : 'parents') + ' (' + reason + ')');
       if (missing.length) gaps.push('  ' + people[id].name + ' — ' + missing.join(', '));
     }
   }
@@ -135,9 +146,14 @@ function line(start) {
   for (const id of theirs.flatMap(e => [...new Set(e.sources ?? [])])) uses[id] = (uses[id] ?? 0) + 1;
   const [most, times] = Object.entries(uses).sort((a, b) => b[1] - a[1])[0] ?? [];
   const walls = [theirs.filter(brick).length, theirs.filter(e => e.confidence === 'family account').length];
-  console.log('\n' + (people[start].living ? 'Someone living' : people[start].name));
+  console.log('\n' + people[start].name);
   console.log('  People named — ' + named.slice(1).map((n, i) => n + '/' + 2 ** (i + 1) + ' ' + GENERATIONS[i + 1]).join(', '));
   console.log('  Parent links — ' + links.brick + ' brick, ' + links.weaker + ' frame or outline, ' + links.unassessed + ' not assessed' + (links.disproved ? ', and ' + links.disproved + ' ruled out' : ''));
+  const todo = [
+    look.length && 'parents to look for (' + look.join(', ') + ')',
+    links.unassessed && links.unassessed + ' parent link' + (links.unassessed > 1 ? 's' : '') + ' to assess',
+  ].filter(Boolean);
+  console.log('  Going back — ' + (todo.length ? 'still needs work: ' + todo.join(' and ') : 'as far as it can for now') + (stopped.length ? '. Stops at ' + stopped.join(', ') : ''));
   const slots = Object.values(count).reduce((a, b) => a + b);
   console.log('  Births, marriages and deaths with an event (through grandparents) — ' + count.brick + '/' + slots + ' brick, ' + count.weaker + ' frame or outline, ' + count.profile + ' profile date only, ' + count.nothing + ' nothing');
   console.log('  Events — ' + theirs.length + ': ' + walls[0] + ' brick, ' + walls[1] + ' frame, ' + (theirs.length - walls[0] - walls[1]) + ' outline');
@@ -157,6 +173,28 @@ if (starts.length) {
   console.log('\nBrick is a record or published notice, frame is the family’s account, and outline is memory or our own working out.');
   console.log('A gap can mean nobody has looked, the record can’t be reached, or there is nothing to find. Compare a project with itself over time, not with another family’s.');
   console.log('“Not assessed” means nobody has said how they know who a parent was, not that the link is wrong. A year with no event has nowhere to give a source, so check those yourself.\n');
+}
+// An empty frame is a request to a reader, so it is only listed. One that no gap lists is broken.
+const chapterText = folder => (existsSync(join(root, folder)) ? readdirSync(join(root, folder)).filter(name => name.endsWith('.mdx')).sort() : [])
+  .map(name => ({ id: name.replace(/\.mdx$/, ''), text: readFileSync(join(root, folder, name), 'utf8').replaceAll('\r\n', '\n').replace(/\{\/\*[\s\S]*?\*\/\}/g, '') }));
+const chapters = chapterText('chapters');
+console.log((starts.length ? '' : '\n') + 'Empty frames');
+if (!existsSync(join(root, 'chapters'))) console.log('  Not looked for. This project keeps its chapters somewhere other than chapters/, so check its own “Help fill the gaps” page.\n');
+else {
+  const plain = value => value.replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2').replaceAll("''", "'");
+  const gapsOf = new Map(chapters.map(({ id, text }) => [id, new Set([...(text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '')
+    .matchAll(/(\{[ \t]*|[ \t-])passage:[ \t]*("[^"]*"|'(?:[^']|'')*'|[^\n]*)/g)].map(([, open, value]) => plain(open.startsWith('{') && !/^["']/.test(value) ? value.split(/,\s|\s*\}/)[0] : value)))]));
+  const attr = (tag, name) => tag.match(new RegExp(`\\s${name}=\\{?(?:"([^"]*)"|'([^']*)')`))?.slice(1).find(value => value != null);
+  let frames = 0;
+  for (const { id, text } of [...chapters, ...chapterText('pages')]) {
+    for (const [tag] of text.matchAll(/<Wanted\b[^>]*>/g)) {
+      const chapter = attr(tag, 'chapter') ?? id, passage = attr(tag, 'passage') ?? 'no passage';
+      frames++;
+      if (gapsOf.get(chapter)?.has(passage)) console.log('  ' + chapter + ' — ' + passage);
+      else failures.push(id + ' — an empty frame for “' + passage + '”, which isn’t in the gaps of ' + chapter);
+    }
+  }
+  console.log(frames ? '  Each one listed is a request on “Help fill the gaps”, and can stay open.\n' : '  None.\n');
 }
 console.log(failures.length + ' failures, ' + reviews.length + ' for manual review');
 for (const line of failures) console.log('FAIL ' + line);

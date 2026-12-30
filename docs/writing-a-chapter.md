@@ -38,7 +38,7 @@ Places go in `archive/places.json`, and what happened goes in `archive/events.js
 { "id": "hazel-1880", "people": ["jacob-hazel"], "place": "fourways", "from": "1880", "event": "The Hazels are counted at Fourways", "confidence": "record", "sources": ["census-hazel-1880"] }
 ```
 
-Dates are `1880`, `1880-06` or `1880-06-04`. Mark anyone alive with `"living": true`, and give only the year for them. They're left out of the family tree (and `<Scene people="...">` skips their id rather than linking to a page), though their names still show in any event or chapter prose that uses them. `confidence` is one of:
+Dates are `1880`, `1880-06` or `1880-06-04`. Mark anyone alive with `"living": true`. They're left out of the family tree (and `<Scene people="...">` skips their id rather than linking to a page), though their names still show in any event or chapter prose that uses them. `confidence` is one of:
 
 - `record`: written down at the time by someone outside the family.
 - `published`: printed, such as a newspaper notice or an obituary.
@@ -61,6 +61,14 @@ A birth register can name one parent and leave the other out, so each link has i
 ```
 
 Leave a link out until you have checked it. `disproved` is for someone you have ruled out. Take them out of `parents` and keep the entry, so nobody adds them back. A parent who might be right but isn't settled belongs in your private log.
+
+When you can't name one or both parents, `missingParents` says why the line stops there. `why` is `not-looked`, `not-found` or `cant-reach`, and the note is optional.
+
+```json
+"nils-birch": { "name": "Nils Birch", "missingParents": { "why": "cant-reach", "note": "The parish books before 1850 burned." } }
+```
+
+`npm run eval` shows the reason beside the gap. Without one, it counts the search as still to do. Take it out once both parents are named.
 
 ## 3. Start the chapter
 

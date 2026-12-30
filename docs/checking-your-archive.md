@@ -29,7 +29,7 @@ For each line it counts the ancestors named, the births, marriages and deaths th
 
 ## Check your own facts
 
-A source can be cited, saved and still not say what the event says. This draws facts at random, the same number from each line, and puts them in a folder with their notes and scans. It leaves out facts about living people and your own notes about the sources.
+A source can be cited, saved and still not say what the event says. This draws facts at random, the same number from each line, and puts them in a folder with their notes and scans. It leaves out your own notes about the sources, and says how many facts on each line have no saved scan, because a draw never checks those.
 
 ```sh
 node evals/draw.mjs ../fact-check 6 . walter-ash nora-birch

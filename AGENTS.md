@@ -21,8 +21,8 @@ Start with `npm start` and [the first record guide](docs/first-record.md). Keep 
 - `pages/` — non-chapter pages such as `how-we-found-it.mdx`.
 - `private/` — gitignored folder for raw `.ged` exports, unredacted originals, and private research notes.
 - `src/` — Astro layouts, components, styles, scripts, and search/menu code.
-- `tools/` — `check.mjs` (archive and privacy checks), `start.mjs` (the first-search checklist), `evaluate.mjs` (the evidence report), `reset.mjs` (removes the sample family), and `make-samples.mjs` (draws the sample records).
-- `evals/` — optional research questions about the sample family, for trying out an AI model, and `draw.mjs`, which picks facts to check against their sources. [evals/README.md](evals/README.md) says how to run them. What we found goes in [evals/results/](evals/results/README.md), never in `docs/`.
+- `tools/` — `check.mjs` (archive and privacy checks), `start.mjs` (the first-search and ready-to-share checklists), `evaluate.mjs` (the evidence report), `reset.mjs` (removes the sample family), and `make-samples.mjs` (draws the sample records).
+- `evals/` — optional research questions about the sample family, for trying out an AI model, and two checks of the family's own work: `draw.mjs` picks facts and `chapter.mjs` takes a chapter, for a fresh reader to compare with the scans. `chapter-review.md` is the form a relative fills in after reading one. [evals/README.md](evals/README.md) says how to run them. What we found goes in [evals/results/](evals/results/README.md), never in `docs/`.
 - `docs/` — guides for the family: [first-record.md](docs/first-record.md), [writing-a-chapter.md](docs/writing-a-chapter.md), [checking-your-archive.md](docs/checking-your-archive.md) and [making-a-film.md](docs/making-a-film.md).
 
 ## Commands
@@ -38,7 +38,7 @@ Requires Node `>=22.23.4` (see `.node-version`).
 
 ## Guardrails
 
-- **Protect the living:** Mark living people with `"living": true` and give only a 4-digit year (if any date at all). Never commit `private/`, `.ged` files, SSNs, or private details about living people. `npm run check` catches exact dates, `YYYY-MM` dates on living people, SSNs, and tracked private files.
+- **Protect the living:** Mark living people with `"living": true`, which keeps them out of the family tree. Naming them, dating them and thanking them for what they sent is fine. Never commit `private/`, `.ged` files, SSNs, or private details such as addresses and health. `npm run check` catches SSNs and tracked private files.
 - **One home per fact:** Facts live in `archive/`. Chapters reference people, places, sources, and events by id rather than copying them into separate lists.
 - **Honest records:** Never fake a document or let your own words pass for a record’s words. Check permission before putting a scan in `records/`; if you can’t repost it, leave out `files` and use `<Noted>` with a `note` and `url`.
 - **Markdown:** Don’t hard-wrap lines to a fixed column width. Write each paragraph and list item on one line and let the editor wrap it.

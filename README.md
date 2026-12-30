@@ -54,7 +54,7 @@ Five isn't a rule. The site takes any number of chapters, in the order you give 
 - **Every claim leads back to a record.** `<Source>` links the words in a sentence to the page they rest on.
 - **A guess never looks like a fact.** Each event says how sure you are, and each chapter ends by listing its guesses and the reason for each one.
 - **Say what you don't know.** Empty frames and the “Help fill the gaps” page ask relatives for exactly what's missing.
-- **Protect the living.** The build stops if someone marked `"living": true` has an exact date, if anything looks like a Social Security number, or if git is keeping a `.ged` file or anything in `private/`. It can't catch everything, so read before you publish.
+- **Protect the living.** Anyone marked `"living": true` stays out of the family tree. The build stops if anything looks like a Social Security number, or if git is keeping a `.ged` file or anything in `private/`. It can't catch everything, so read before you publish.
 
 ## Commands
 

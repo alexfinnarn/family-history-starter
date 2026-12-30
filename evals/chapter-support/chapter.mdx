@@ -1,0 +1,43 @@
+---
+title: The Hazels at Fourways
+years: 1874 to 1900
+order: 1
+description: Three pages from Fourways, from 1874 to 1900, and what they say about the Hazels.
+events: [birch-ledger, hazel-1880, hazel-1900]
+guesses:
+  - claim: The J. Hazel in the mill ledger is Jacob.
+    why: The initial fits, and Jacob is counted at Fourways six years later. The ledger doesn’t give a first name.
+    sources: [ledger-birch-1874, census-hazel-1880]
+  - claim: Carl Lind was born about 1875.
+    why: He is 25 in the 1900 census. It doesn’t give his birthday, so it could be 1874.
+    sources: [census-hazel-1900]
+gaps:
+  - passage: The boarding house
+    want: What became of Jacob after 1880.
+---
+
+<Scene title="Four bushels" people="jacob-hazel nils-birch" turn="The ledger, 1874">
+
+On September 11, 1874, <Source id="ledger-birch-1874">J. Hazel has four bushels of corn</Source> in the mill ledger, and owes 24 cents. We think that is Jacob.
+
+<Excerpt slot="show" source="ledger-birch-1874" box={[60, 330, 1280, 480]} words="Sep 11, J. Hazel, 4 bu. corn, .24" />
+
+</Scene>
+
+<Scene title="The teamster" people="jacob-hazel ruth-hazel clara-hazel otto-hazel" turn="The census, 1880">
+
+In 1880 <Source id="census-hazel-1880">Jacob Hazel is a teamster</Source>, 34 years old. By now he owns the mill on the creek as well. Ruth, 30, keeps house, and Clara, 8, is at school.
+
+<Excerpt slot="show" source="census-hazel-1880" box={[60, 330, 1280, 480]} words="Hazel, Jacob, 34, Teamster, Pennsylvania" />
+
+</Scene>
+
+<Scene title="The boarding house" people="ruth-hazel otto-hazel" turn="The census, 1900">
+
+Twenty years later <Source id="census-hazel-1900">Ruth has a boarding house</Source>, and her name is spelled Hazle. Two boarders are on the page with her, Carl Lind and Anna Price. Every morning she is up at five to light the stove and pack their dinner pails.
+
+Otto is 22 and a depot clerk. Jacob isn’t on this page.
+
+<Excerpt slot="show" source="census-hazel-1900" box={[60, 330, 1280, 400]} words="Lind, Carl, 25, Boarder, Sweden" label="Carl Lind, born in 1875, on the census of 1900" />
+
+</Scene>

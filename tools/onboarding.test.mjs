@@ -72,6 +72,10 @@ test('check validates untracked pages, dates, confidence and identity evidence',
   assert.match(run('check').stderr, /missing/);
   write('archive/people.json', { pat: { ...person, died: '2001' } });
   assert.equal(run('check').status, 0);
+  // Living people can have full dates.
+  write('archive/people.json', { pat: { name: 'Pat', living: true, born: '1980-02-03' } });
+  assert.equal(run('check').status, 0, run('check').stderr);
+  assert.equal(run('evaluate').status, 0);
 });
 
 test('resume displays progress without exposing private answers', t => {
@@ -82,6 +86,10 @@ test('resume displays progress without exposing private answers', t => {
   write(file, checklist);
   const result = run('start');
   assert.equal(read(file), checklist);
+  assert.match(read('private/ready-to-share.md'), /Only a person can answer these[\s\S]*Signed off by:/);
+  write('private/ready-to-share.md', 'Signed');
+  run('start');
+  assert.equal(read('private/ready-to-share.md'), 'Signed');
   assert.match(result.stdout, /1\/9 checked/);
   assert.match(result.stdout, /Next suggestion — Narrow the time/);
   assert.doesNotMatch(result.stdout, /Private example name/);
@@ -124,11 +132,11 @@ test('evaluation reports what is known about each line', t => {
   const { status, stdout } = run('evaluate');
   assert.equal(status, 0);
   assert.match(stdout, /2\/2 parents, 0\/4 grandparents/);
-  // Pat and Lee have three parts each and four people aren't named. Kim is living, so nothing is asked about them.
+  // Pat and Lee have three parts each and four people aren't named. Kim is living, so only their parents are asked about.
   assert.match(stdout, /Births, marriages and deaths with an event \(through grandparents\) — 1\/18 brick, 1 frame or outline, 1 profile date only, 15 nothing/);
   assert.match(stdout, /Pat — death\n/);
-  assert.match(stdout, /Lee — birth \(profile date only\), marriage, death, parents/);
-  assert.doesNotMatch(stdout, /Kim/);
+  assert.match(stdout, /Lee — birth \(profile date only\), marriage, death, parents \(no reason given\)/);
+  assert.match(stdout, /Kim — parents \(no reason given\)\n/);
   assert.match(run('evaluate', '.', 'lee').stdout, /\nLee\n/);
   assert.equal(run('evaluate', '.', 'nobody').status, 1);
 });
@@ -236,7 +244,7 @@ test('a live search goes out without its key', t => {
   assert.deepEqual(readdirSync(join(out, 'two')).sort(), ['.agents', 'case.md', 'docs', 'instructions.md']);
 });
 
-test('drawn facts leave out living people and the project’s own reading of a source', t => {
+test('drawn facts leave out the project’s own reading of a source and count what has no scan', t => {
   const { cwd, write, run } = fixture(t);
   const out = mkdtempSync(join(tmpdir(), 'family-draw-'));
   t.after(() => rmSync(out, { recursive: true, force: true }));
@@ -260,10 +268,13 @@ test('drawn facts leave out living people and the project’s own reading of a s
   const draw = (...args) => run('../evals/draw', ...args);
   assert.match(draw(join(cwd, 'inside'), '2', '.', 'pat').stderr, /outside the kit/);
   assert.match(draw(join(out, 'none'), '2', '.', 'nobody').stderr, /nobody/);
-  const drawn = draw(join(out, 'one'), '2', '.', 'pat');
+  const drawn = draw(join(out, 'one'), '1', '.', 'lee');
+  assert.match(drawn.stdout, /lee — 1 of 2 facts with a saved scan\. 1 more has none/);
+  const all = draw(join(out, 'all'), '2', '.', 'pat');
+  assert.equal(all.status, 0, all.stderr);
   assert.equal(drawn.status, 0, drawn.stderr);
-  assert.match(drawn.stdout, /pat — 1 of 1 facts/);
-  const text = readFileSync(join(out, 'one/cases.md'), 'utf8');
+  const text = readFileSync(join(out, 'all/cases.md'), 'utf8');
+  assert.match(text, /## shared\n[\s\S]*Lee, Kim/);
   assert.match(text, /## land\n/);
   assert.match(text, /About 1870/);
   assert.match(text, /Kept note/);
@@ -272,8 +283,8 @@ test('drawn facts leave out living people and the project’s own reading of a s
   assert.match(text, /\*\*Supported by inference\*\*/);
   assert.match(text, /optional clarifications/);
   assert.doesNotMatch(text, /## F1|Michael Ash|made up for the starter kit/);
-  assert.doesNotMatch(text, /Our reading|Our caption|Kim|## (shared|unsaved|memory|stranger)/);
-  assert.deepEqual(readdirSync(join(out, 'one/pictures')), ['deed-1.jpg']);
+  assert.doesNotMatch(text, /Our reading|Our caption|## (unsaved|memory|stranger)/);
+  assert.deepEqual(readdirSync(join(out, 'all/pictures')), ['deed-1.jpg']);
   assert.match(draw(join(out, 'one'), '2', '.', 'pat').stderr, /already there/);
   assert.notEqual(draw(join(out, 'bad'), '2', '.', 'pat', '--bad').status, 0);
   for (const file of ['.agents/skills/family-research/SKILL.md', 'docs/first-record.md']) {
@@ -320,4 +331,106 @@ test('parent links tell unassessed, supported and ruled out apart', t => {
     assert.equal(report.status, 1);
     assert.match(report.stdout, reportSays);
   }
+});
+
+test('a line says why it stops', t => {
+  const { write, run } = fixture(t);
+  write('family.config.ts', 'export default {}');
+  write('archive/places.json', {});
+  write('archive/events.json', []);
+  write('archive/sources.json', { register: { title: 'Register', citation: 'Entry 31' } });
+  const lee = { name: 'Lee', parents: [] };
+  const line = (missingParents, parents = ['lee', 'kim']) => {
+    const link = { confidence: 'record', sources: ['register'] };
+    write('archive/people.json', {
+      pat: { name: 'Pat', parents, parentEvidence: Object.fromEntries(parents.map(id => [id, link])), ...(parents.length > 1 ? {} : { missingParents }) },
+      lee: { ...lee, missingParents },
+      kim: { name: 'Kim', living: true, missingParents },
+    });
+    return { check: run('check'), report: run('evaluate', '.', 'pat').stdout };
+  };
+  const open = line(undefined);
+  assert.equal(open.check.status, 0, open.check.stderr);
+  assert.match(open.report, /Going back — still needs work: parents to look for \(Lee, Kim\)\n/);
+  assert.match(line({ why: 'not-looked' }).report, /still needs work[\s\S]*Lee — .*parents \(nobody has looked\)/);
+  const stopped = line({ why: 'cant-reach', note: 'Burned in 1884.' });
+  assert.equal(stopped.check.status, 0, stopped.check.stderr);
+  assert.match(stopped.report, /Going back — as far as it can for now\. Stops at Lee, Kim\n/);
+  assert.match(stopped.report, /parents \(can’t reach the record: Burned in 1884\)/);
+  assert.match(line({ why: 'not-found' }, ['lee']).report, /Pat — .*one parent \(looked and not found\)/);
+  const unknown = line({ why: 'bored' });
+  assert.match(unknown.check.stderr, /has to be one of not-looked/);
+  assert.match(unknown.report, /FAIL lee — unknown reason/);
+  write('archive/people.json', { pat: { name: 'Pat', parents: ['lee', 'kim'], missingParents: { why: 'not-found' } }, lee, kim: { name: 'Kim' } });
+  assert.match(run('check').stderr, /both parents are named/);
+  assert.match(run('evaluate').stdout, /FAIL pat — both parents are named/);
+});
+
+test('empty frames are listed, and only one no gap lists is a failure', t => {
+  const { cwd, write, run } = fixture(t);
+  for (const name of ['people', 'places', 'sources']) write('archive/' + name + '.json', {});
+  write('archive/events.json', []);
+  assert.match(run('evaluate').stdout, /Empty frames\n  None\./);
+  const frame = passage => `<Wanted slot="show" chapter="one" passage="${passage}" />\n`;
+  write('chapters/one.mdx', `---\ntitle: One\ngaps:\n  - passage: “Nothing”\n    want: A page\n  - { passage: The mill, want: A photo }\n  - passage: 'Ruth''s house'\n    want: A key\n---\n`
+    + frame('“Nothing”') + frame('The mill') + frame("Ruth's house") + '{/* ' + frame('Hidden') + ' */}');
+  const good = run('evaluate');
+  assert.equal(good.status, 0, good.stdout);
+  assert.match(good.stdout, /one — “Nothing”\n  one — The mill\n  one — Ruth's house\n/);
+  assert.doesNotMatch(good.stdout, /Hidden/);
+  write('pages/found.mdx', '---\ntitle: Found\n---\n' + frame('Elsewhere'));
+  const bad = run('evaluate');
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /FAIL found — an empty frame for “Elsewhere”/);
+  rmSync(join(cwd, 'chapters'), { recursive: true });
+  rmSync(join(cwd, 'pages/found.mdx'));
+  const custom = run('evaluate');
+  assert.equal(custom.status, 0);
+  assert.match(custom.stdout, /Not looked for/);
+});
+
+test('a chapter goes out with its facts and scans, without the project’s own reading', t => {
+  const { cwd, write, run } = fixture(t);
+  const out = mkdtempSync(join(tmpdir(), 'family-chapter-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  cpSync(join(root, 'evals'), join(cwd, 'evals'), { recursive: true });
+  mkdirSync(join(cwd, 'records'));
+  write('records/deed.jpg', 'sample');
+  write('archive/places.json', { town: { name: 'Town' } });
+  write('archive/people.json', { pat: { name: 'Pat', living: true } });
+  write('archive/sources.json', {
+    deed: { title: 'Deed', citation: 'Page 12', note: 'Our reading', files: [{ path: 'records/deed.jpg', caption: 'Deed book' }] },
+    list: { title: 'List', url: 'https://example.org/a', note: 'Eleven dollars' },
+    other: { title: 'Unrelated' },
+  });
+  const event = { people: ['pat'], place: 'town', from: '1980-02-03', event: 'Buys land', confidence: 'record', sources: ['deed'] };
+  write('archive/events.json', [{ ...event, id: 'land' }, { ...event, id: 'mill', event: 'Not named here' }]);
+  write('chapters/one.mdx', '---\ntitle: The mill\nevents:\n  - land\n---\n{/* Our secret doubt */}\n<Scene title="A">\nPat <Source id="deed">buys land</Source> by the mill.\n'
+    + '<Excerpt slot="show" source="deed" words="Pat" />\n<Noted slot="show" source="list" title="The list" />\n</Scene>\n');
+  const check = (...args) => run('../evals/chapter', ...args);
+  assert.match(check(join(cwd, 'inside'), 'chapters/one.mdx').stderr, /outside the kit/);
+  assert.match(check(join(out, 'none'), 'chapters/none.mdx').stderr, /no file/);
+  const made = check(join(out, 'one'), 'chapters/one.mdx');
+  assert.equal(made.status, 0, made.stderr);
+  assert.match(made.stdout, /Facts: 1\. Sources: 2, 1 with no saved scan/);
+  assert.deepEqual(readdirSync(join(out, 'one')).sort(), ['cases.md', 'chapter.mdx', 'pictures']);
+  assert.deepEqual(readdirSync(join(out, 'one/pictures')), ['deed-1.jpg']);
+  const text = readFileSync(join(out, 'one/cases.md'), 'utf8') + readFileSync(join(out, 'one/chapter.mdx'), 'utf8');
+  assert.match(text, /### land\n[\s\S]*Pat\n[\s\S]*1980-02-03/);
+  assert.match(text, /Caption under `deed`:\*\* Deed book/);
+  assert.match(text, /Our notes on `list`:\*\* Eleven dollars/);
+  assert.doesNotMatch(text, /Our reading|secret doubt|Not named here|Unrelated|overstatement/);
+  // Another layout keeps its archive in research/ and its captions in a separate file.
+  cpSync(join(cwd, 'archive'), join(cwd, 'other/research/archive'), { recursive: true });
+  mkdirSync(join(cwd, 'other/web'));
+  write('other/web/one.mdx', '---\nevents: [land]\n---\n<Scene media="deed" title="A">\nPat.\n</Scene>\n');
+  write('other/web/Media.astro', '<Excerpt source="list" words="Pat" label="A caption" />');
+  assert.match(check(join(out, 'two'), 'other/web/one.mdx').stdout, /--also=FILE/);
+  const both = check(join(out, 'three'), 'other/web/one.mdx', '--also=other/web/Media.astro');
+  assert.equal(both.status, 0, both.stderr);
+  assert.match(both.stdout, /Sources: 2,/);
+  assert.ok(readdirSync(join(out, 'three')).includes('Media.astro'));
+  write('chapters/one.mdx', '---\nevents: [ghost]\n---\n');
+  assert.match(check(join(out, 'four'), 'chapters/one.mdx').stderr, /“ghost”, which isn’t in events/);
+  assert.match(check(join(out, 'sample'), 'evals/chapter-support/chapter.mdx').stderr, /isn’t in events/);
 });

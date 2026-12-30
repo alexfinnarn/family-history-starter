@@ -20,7 +20,7 @@ Find original records, read the pages yourself, and promote verified facts into 
   - `family memory` — remembered without a written record yet.
   - `inferred` — worked out from other records; explain why in `note`.
 - **Keep negative searches and open leads private:** Log what you checked, what came up empty, and URLs to re-check in `private/research-log.md` (gitignored) so nobody repeats the same dead end.
-- **Privacy:** Keep raw `.ged` exports and unredacted originals in `private/`. Never commit SSNs, private addresses, or anything more exact than a 4-digit year for people with `"living": true`.
+- **Privacy:** Keep raw `.ged` exports and unredacted originals in `private/`. Never commit SSNs, or living people’s private addresses or health details.
 
 ## Check source access
 
@@ -63,7 +63,7 @@ Work highest-leverage records first—one marriage or death record often unlocks
 
 ### Family recordings
 1. Transcribe locally on your own computer when possible, and note in the source that the transcript hasn’t been checked by ear.
-2. Check for living people’s birthdays, addresses, or health details; keep the full file in `private/` and remove those seconds from any copy you share.
+2. Check for living people’s addresses or health details; keep the full file in `private/` and remove those seconds from any copy you share.
 3. Cross-check names, places, and dates against newspapers and directories.
 
 ## 4. Promote verified facts
