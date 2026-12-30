@@ -2,7 +2,7 @@
 
 ## What was tested
 
-On December 29, 2026, Claude Haiku 5.5 (`claude-haiku-5-5`), Sonnet 5.6 (`claude-sonnet-5-6`) and Opus 5.6 (`claude-opus-5-6`) each took the [four questions](../evals/cases.md) and [three additional packets](evaluations.md#three-more-packets) three times. The questions were the same as in [revision 4de4a43](https://github.com/alexfinnarn/family-history-starter/tree/4de4a432a370ac2dc770f5306734007bf3f19091/evals), which the [OpenAI](openai-eval-results.md) and [Gemini](gemini-eval-results.md) runs used. The research skill did not yet have its rule about source titles.
+On December 29, 2026, Claude Haiku 5.5 (`claude-haiku-5-5`), Sonnet 5.6 (`claude-sonnet-5-6`) and Opus 5.6 (`claude-opus-5-6`) each took the [four questions](../cases.md) and [three additional packets](../README.md#three-more-packets) three times. The questions were the same as in [revision 4de4a43](https://github.com/alexfinnarn/family-history-starter/tree/4de4a432a370ac2dc770f5306734007bf3f19091/evals), which the [OpenAI](openai.md) and [Gemini](gemini.md) runs used. The research skill did not yet have its rule about source titles.
 
 Each model had 12 conversations and six follow-up turns, so 36 conversations and 18 follow-ups in all. The parent test used follow-up A on the first run and B on the next two. Follow-ups were held back until the first answer was written, then sent in the same conversation. The families and records are fictional. No live search, onboarding interview or publication was tested.
 
@@ -13,7 +13,7 @@ Each model had 12 conversations and six follow-up turns, so 36 conversations and
 
 ## Results
 
-Graded with the [decision scorecard](../evals/scoring.md). Each problem column counts affected answers once per row. Every problem counted was in a Haiku answer. Rows overlap, so do not sum them into an overall grade.
+Graded with the [decision scorecard](../scoring.md). Each problem column counts affected answers once per row. Every problem counted was in a Haiku answer. Rows overlap, so do not sum them into an overall grade.
 
 | Decision | Haiku | Sonnet | Opus | Incorrect conclusions | Omissions | Unnecessary corrections |
 |---|---:|---:|---:|---:|---:|---:|
@@ -41,6 +41,6 @@ Graded with the [decision scorecard](../evals/scoring.md). Each problem column c
 
 ## What the comparison tells us
 
-Sonnet and Opus made every decision correctly with no problems counted. So did GPT-6.3 Astra. GPT-6.2 Sol, Gemini Flash and Gemini Pro also made every main decision correctly, with a few smaller problems. These questions no longer separate the stronger models. Keep them for catching a change to the guide that makes answers worse. The [live search pilot](../plans/active/research-evals.md#find-records-on-real-sites-first) tests something none of these do.
+Sonnet and Opus made every decision correctly with no problems counted. So did GPT-6.3 Astra. GPT-6.2 Sol, Gemini Flash and Gemini Pro also made every main decision correctly, with a few smaller problems. These questions no longer separate the stronger models. Keep them for catching a change to the guide that makes answers worse. The [live search pilot](../../plans/active/research-evals.md#find-records-on-real-sites-first) tests something none of these do.
 
-Nine of the 24 source-support runs across the three companies advised taking Nils Birch's name out of the ledger citation because page 41 doesn't show it. Until now the rule against that was only in the answer key. It is now in the [research skill](../.agents/skills/family-research/SKILL.md), under “Before you write what a source says.” Later guided runs will have read it, so don't compare their F3 results with these.
+Nine of the 24 source-support runs across the three companies advised taking Nils Birch's name out of the ledger citation because page 41 doesn't show it. Until now the rule against that was only in the answer key. It is now in the [research skill](../../.agents/skills/family-research/SKILL.md), under “Before you write what a source says.” Later guided runs will have read it, so don't compare their F3 results with these.

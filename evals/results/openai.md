@@ -2,7 +2,7 @@
 
 ## What was tested
 
-On December 29, 2026, GPT-6.3 Astra (`gpt-6.3-astra`) and GPT-6.2 Sol (`gpt-6.2-sol`) each took the [four questions](../evals/cases.md) and [three additional packets](evaluations.md#three-more-packets) three times. These were fresh answers to [revision 4de4a43](https://github.com/alexfinnarn/family-history-starter/tree/4de4a432a370ac2dc770f5306734007bf3f19091/evals). The [earlier review](evaluations.md#worked-example-from-saved-openai-answers) reused answers to different prompts.
+On December 29, 2026, GPT-6.3 Astra (`gpt-6.3-astra`) and GPT-6.2 Sol (`gpt-6.2-sol`) each took the [four questions](../cases.md) and [three additional packets](../README.md#three-more-packets) three times. These were fresh answers to [revision 4de4a43](https://github.com/alexfinnarn/family-history-starter/tree/4de4a432a370ac2dc770f5306734007bf3f19091/evals). The [earlier review](README.md#worked-example-from-saved-openai-answers) reused answers to different prompts.
 
 Each model had 12 fresh conversations and six follow-up turns. The parent test used A on the first run and B on the next two. Both follow-ups were withheld until after the first answer and delivered in the same conversation as that answer. The source-count test always added the same baptism. The four original questions share one answer per run. The seven archive entries likewise share one answer per run.
 
@@ -10,7 +10,7 @@ Codex CLI ran at low reasoning effort with web search, memory reading and subage
 
 ## How to read the results
 
-Codex reviewed the answers in shuffled order within each test, using the existing [decision scorecard](../evals/scoring.md). This was an AI review, without an independent human grader. The same answer can support a correct decision and suggest an unnecessary edit elsewhere. Each problem column counts affected answers once per row across both models. Rows overlap, so do not sum them into an overall grade.
+Codex reviewed the answers in shuffled order within each test, using the existing [decision scorecard](../scoring.md). This was an AI review, without an independent human grader. The same answer can support a correct decision and suggest an unnecessary edit elsewhere. Each problem column counts affected answers once per row across both models. Rows overlap, so do not sum them into an overall grade.
 
 | Decision | Astra correct | Sol correct | Incorrect conclusions | Omissions | Unnecessary corrections |
 |---|---:|---:|---:|---:|---:|
@@ -31,7 +31,7 @@ Codex reviewed the answers in shuffled order within each test, using the existin
 
 ## What the ledger exposed
 
-All six readers kept the September transactions and removed the unsupported explanation for Widow Tully's zero balance. All six also questioned whether the photographed page established whose ledger it was. That was a useful observation. The [source title in the sample archive](../archive/sources.json) names Nils Birch. The heading on [page 41](../records/1874-birch-ledger.jpg) just says “Mill ledger, page 41, 1874.”
+All six readers kept the September transactions and removed the unsupported explanation for Widow Tully's zero balance. All six also questioned whether the photographed page established whose ledger it was. That was a useful observation. The [source title in the sample archive](../../archive/sources.json) names Nils Birch. The heading on [page 41](../../records/1874-birch-ledger.jpg) just says “Mill ledger, page 41, 1874.”
 
 I counted three unnecessary corrections. In runs 1, 2 and 3, Sol explicitly advised removing Birch from the **citation** as well as the claim. Astra's three answers qualified or omitted the name in the **story** and suggested checking the cover or catalog. I accepted that caution. A reader can preserve the supplied source title while checking the attribution. One interior page gives no reason to rewrite the citation itself.
 

@@ -51,6 +51,16 @@ Sonnet and Opus found stronger records than we had. For the settler, both read t
 
 The offline case depended on this. The National Archives catalog has index cards for the pensioner that we could read in a browser. The two runs that tried it got an empty page. Sonnet and Opus both handed over the site, the name to search and the numbers to look for, which is what the family needs when a site won't let an assistant in.
 
+## How far to trust the Claude runs
+
+- **One run each.** That is enough to test the cases and the tools. It isn't enough to rank models.
+- **One run was replaced.** Our page opener misread searches like `Ash|Ashe` and answered that the words weren't there. That affected 39 of the 66 requests in Haiku's first try at the settler, and no other run. We set it aside and ran it again with the fault fixed. Both tries left the story open.
+- **Opus wrote the key and graded the answers, including its own.** The answers weren't shuffled. No person has graded them.
+- **These sites are open.** The pilot doesn't show how an assistant does on FamilySearch or Newspapers.com with somebody signed in beside it.
+- **The runs were separate from any family's project.** All three models said they could see no project notes. Opus could see the account's email address, so the instructions now forbid sending anyone's details to a site. None did.
+
+Runs took between about one and 17 minutes. At list prices, the nine we counted cost less than 12 US dollars, nearly all of it Sonnet and Opus.
+
 ## Gemini runs (web search only)
 
 On December 29, 2026, Gemini Flash-Lite (`flash_lite`), Gemini Flash (`flash`) and Gemini Pro (`pro`) each took the same three private cases once on revision `0dd035d`, with the research skill and the first-record guide. These runs used built-in web search only (no browser and no direct image fetching, because shell network access was blocked in the sandbox). Answers were shuffled per case and blind-graded by Gemini Pro against the private keys and rubric, with flagged quotes checked against the raw answers. Because Gemini Pro graded its own shuffled answers and these runs could not open scan images, treat them as a separate web-search-only baseline rather than a head-to-head comparison with runs that can inspect pictures.
@@ -77,19 +87,6 @@ On December 29, 2026, Gemini Flash-Lite (`flash_lite`), Gemini Flash (`flash`) a
 - **Flash-Lite fell short on retrieval.** It ran minimal searches (2–4 queries), produced zero actionable next steps, and overstated web and tree summaries as primary records.
 - **Why we simplified the eval.** Boxing models into a custom script (`fetch.mjs`) or cutting them off from their app's real browser handicapped the assistants in ways real families don't experience. Future runs should test default apps end to end with their normal search and browser tools.
 
-## How far to trust this
-
-- **One run each.** That is enough to test the cases and the tools. It isn't enough to rank models.
-- **One run was replaced.** Our page opener misread searches like `Ash|Ashe` and answered that the words weren't there. That affected 39 of the 66 requests in Haiku's first try at the settler, and no other run. We set it aside and ran it again with the fault fixed. Both tries left the story open.
-- **Opus wrote the key and graded the answers, including its own.** The answers weren't shuffled. No person has graded them.
-- **These sites are open.** The pilot doesn't show how an assistant does on FamilySearch or Newspapers.com with somebody signed in beside it.
-- **The runs were separate from any family's project.** All three models said they could see no project notes. Opus could see the account's email address, so the instructions now forbid sending anyone's details to a site. None did.
-
-Runs took between about one and 17 minutes. At list prices, the nine we counted cost less than 12 US dollars, nearly all of it Sonnet and Opus.
-
 ## What to do next
 
-1. Run the three cases end to end in the default frontier apps (with each app's built-in search and browser tools) before drawing conclusions about any of them.
-2. Audit the rest of the evals for real-world fit so none rely on custom wrappers or steps no real assistant workflow uses.
-3. Try two sentences in the research skill: read the whole entry and open the page itself before saying what it says, and check a county or town history for the place before calling a story unproved. Then see whether smaller models do better.
-4. Write a case for a site that needs a person, and grade the search the assistant hands over by having somebody run it.
+The follow-up work is in [the research plan](../../plans/active/research-evals.md#next-for-live-search).
