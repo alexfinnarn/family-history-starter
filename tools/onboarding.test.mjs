@@ -372,16 +372,21 @@ test('empty frames are listed, and only one no gap lists is a failure', t => {
   write('archive/events.json', []);
   assert.match(run('evaluate').stdout, /Empty frames\n  None\./);
   const frame = passage => `<Wanted slot="show" chapter="one" passage="${passage}" />\n`;
-  write('chapters/one.mdx', `---\ntitle: One\ngaps:\n  - passage: “Nothing”\n    want: A page\n  - { passage: The mill, want: A photo }\n  - passage: 'Ruth''s house'\n    want: A key\n---\n`
-    + frame('“Nothing”') + frame('The mill') + frame("Ruth's house") + '{/* ' + frame('Hidden') + ' */}');
+  write('chapters/one.mdx', `---\ntitle: One\ngaps:\n  - passage: “Nothing”\n    want: A page\n  - { passage: The mill, want: A photo }\n  - passage: 'Ruth''s house'\n    want: A key\n  - passage: "Route #1"\n    want: A map\n---\n`
+    + frame('“Nothing”') + frame('The mill') + frame("Ruth's house") + frame('Route #1') + '{/* ' + frame('Hidden') + ' */}');
   const good = run('evaluate');
   assert.equal(good.status, 0, good.stdout);
-  assert.match(good.stdout, /one — “Nothing”\n  one — The mill\n  one — Ruth's house\n/);
+  assert.match(good.stdout, /one — “Nothing”\n  one — The mill\n  one — Ruth's house\n  one — Route #1\n/);
   assert.doesNotMatch(good.stdout, /Hidden/);
   write('pages/found.mdx', '---\ntitle: Found\n---\n' + frame('Elsewhere'));
   const bad = run('evaluate');
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /FAIL found — an empty frame for “Elsewhere”/);
+  write('chapters/one.mdx', '---\ntitle: One\ngaps: []\n---\n');
+  const onlyBad = run('evaluate');
+  assert.equal(onlyBad.status, 1);
+  assert.match(onlyBad.stdout, /FAIL found — an empty frame for “Elsewhere”/);
+  assert.doesNotMatch(onlyBad.stdout, /Each one listed is a request/);
   rmSync(join(cwd, 'chapters'), { recursive: true });
   rmSync(join(cwd, 'pages/found.mdx'));
   const custom = run('evaluate');

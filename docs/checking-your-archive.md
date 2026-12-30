@@ -37,7 +37,7 @@ For each line it counts the ancestors named, the births, marriages and deaths th
 - **It questions a parent who died before about 12.** Either the link or a date is wrong.
 - **“Going back” says whether a line is finished.** It names the parents still to look for and counts the parent links to assess. A line that stops for a reason you gave isn't unfinished. [Writing a chapter](writing-a-chapter.md#say-how-you-know-who-a-parent-was) shows how to give the reason.
 - **There is no single score.** A line can have a record for every fact and still have almost no facts. Read the ancestors named beside the share in brick, which is the report’s word for a record or published notice. Frame is the family’s own account, and outline is memory or something worked out.
-- **Compare a project with itself over time.** Some families' records burned, are closed or cost money, so a gap isn't poor work. The report can't tell whether anyone has looked.
+- **Compare a project with itself over time.** Some families' records burned, are closed or cost money, so a gap isn't poor work. For a birth, marriage or death, the report can't tell whether anyone has looked.
 - **It doesn't check that a source says what the event says.** Read those records yourself.
 - **It counts how you know each parent, if you say.** Until you do, a link is “not assessed,” which doesn't mean it is wrong. [Writing a chapter](writing-a-chapter.md#say-how-you-know-who-a-parent-was) shows how to say.
 

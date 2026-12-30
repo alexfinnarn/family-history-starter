@@ -181,20 +181,27 @@ const chapters = chapterText('chapters');
 console.log((starts.length ? '' : '\n') + 'Empty frames');
 if (!existsSync(join(root, 'chapters'))) console.log('  Not looked for. This project keeps its chapters somewhere other than chapters/, so check its own “Help fill the gaps” page.\n');
 else {
-  const plain = value => value.replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2').replaceAll("''", "'");
+  const plain = value => {
+    const text = value.trim();
+    if (text.startsWith('"') && text.endsWith('"')) return text.slice(1, -1);
+    if (text.startsWith("'") && text.endsWith("'")) return text.slice(1, -1).replaceAll("''", "'");
+    return text.replace(/\s+#.*$/, '').trim();
+  };
   const gapsOf = new Map(chapters.map(({ id, text }) => [id, new Set([...(text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '')
     .matchAll(/(\{[ \t]*|[ \t-])passage:[ \t]*("[^"]*"|'(?:[^']|'')*'|[^\n]*)/g)].map(([, open, value]) => plain(open.startsWith('{') && !/^["']/.test(value) ? value.split(/,\s|\s*\}/)[0] : value)))]));
   const attr = (tag, name) => tag.match(new RegExp(`\\s${name}=\\{?(?:"([^"]*)"|'([^']*)')`))?.slice(1).find(value => value != null);
-  let frames = 0;
+  let frames = 0, listed = 0;
   for (const { id, text } of [...chapters, ...chapterText('pages')]) {
     for (const [tag] of text.matchAll(/<Wanted\b[^>]*>/g)) {
       const chapter = attr(tag, 'chapter') ?? id, passage = attr(tag, 'passage') ?? 'no passage';
       frames++;
-      if (gapsOf.get(chapter)?.has(passage)) console.log('  ' + chapter + ' — ' + passage);
-      else failures.push(id + ' — an empty frame for “' + passage + '”, which isn’t in the gaps of ' + chapter);
+      if (gapsOf.get(chapter)?.has(passage)) {
+        listed++;
+        console.log('  ' + chapter + ' — ' + passage);
+      } else failures.push(id + ' — an empty frame for “' + passage + '”, which isn’t in the gaps of ' + chapter);
     }
   }
-  console.log(frames ? '  Each one listed is a request on “Help fill the gaps”, and can stay open.\n' : '  None.\n');
+  console.log(listed ? '  Each one listed is a request on “Help fill the gaps”, and can stay open.\n' : frames ? '' : '  None.\n');
 }
 console.log(failures.length + ' failures, ' + reviews.length + ' for manual review');
 for (const line of failures) console.log('FAIL ' + line);
