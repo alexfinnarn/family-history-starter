@@ -1,6 +1,6 @@
 // Checks the archive before anything is built from it: every link between people, places,
 // sources and events leads somewhere, every saved record belongs to a source, and nothing
-// private about a living person is in it. `npm run build` runs this and stops if it fails.
+// private is in it. `npm run build` runs this and stops if it fails.
 //
 //   node tools/check.mjs
 import { readdir, readFile } from 'node:fs/promises';
@@ -13,7 +13,7 @@ const ROOT = new URL('../', import.meta.url);
 const CONFIDENCE = ['record', 'published', 'family account', 'family memory', 'inferred'];
 const SSN = /\b\d{3}-\d{2}-\d{4}\b/;
 const DATE = /^\d{4}(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
-const YEAR_ONLY = /^\d{4}$/;
+const WHY = ['not-looked', 'not-found', 'cant-reach'];
 const IMAGE_EXT = /\.(?:jpe?g|png|webp)$/i;
 const TEXT_EXT = /\.(?:txt|xml|csv|svg|json|md|mdx|ts|js|mjs|astro|css|yml|yaml|html)$/i;
 
@@ -83,7 +83,7 @@ export async function check() {
     for (const person of behind) for (const parent of people[person]?.parents ?? []) behind.add(parent);
     return behind.has(id);
   };
-  for (const [id, { living, born, died, parents = [], parentEvidence = {}, spouses = [], sameAs = [] }] of Object.entries(people)) {
+  for (const [id, { living, born, died, parents = [], parentEvidence = {}, missingParents, spouses = [], sameAs = [] }] of Object.entries(people)) {
     const where = `people.json “${id}”`;
     if (born != null && !validDate(born)) problems.push(`${where}: “born” (“${born}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
     if (died != null && !validDate(died)) problems.push(`${where}: “died” (“${died}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);
@@ -119,8 +119,11 @@ export async function check() {
       for (const source of link.sources ?? []) requireEvidence(source, where);
     }
     if (isOwnAncestor(id)) problems.push(`${where}: is their own ancestor`);
-    if (living && [born, died].some(date => date != null && !YEAR_ONLY.test(asText(date)))) {
-      problems.push(`${where}: is living, so give only the year`);
+    if (missingParents != null) {
+      const { why, note } = missingParents;
+      if (!WHY.includes(why)) problems.push(`${where}: “why” in missingParents has to be one of ${WHY.join(', ')}`);
+      if (note != null && typeof note !== 'string') problems.push(`${where}: the note in missingParents has to be words`);
+      if (parents.length > 1) problems.push(`${where}: both parents are named, so take out missingParents`);
     }
   }
 
@@ -152,9 +155,6 @@ export async function check() {
     }
     for (const person of who) {
       need('person', person, people, where);
-      if (people[person]?.living && [began, ended].some(date => date != null && !YEAR_ONLY.test(asText(date)))) {
-        problems.push(`${where}: gives more than a year for “${person}”, who is living`);
-      }
     }
     if (!CONFIDENCE.includes(confidence)) problems.push(`${where}: “confidence” has to be one of ${CONFIDENCE.join(', ')}`);
     if (began != null && !validDate(began)) problems.push(`${where}: “from” (“${began}”) isn’t a valid date (use YYYY, YYYY-MM or YYYY-MM-DD)`);

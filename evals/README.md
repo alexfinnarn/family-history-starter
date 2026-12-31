@@ -10,6 +10,7 @@ Before adding a case, name the decision a family needs to make and write down wh
 |---|---|---|---|
 | Report on the archive | The project | A script, the same way every time | [Run the report](../docs/checking-your-archive.md#run-the-report) |
 | Check of your own facts | The project | A fresh reader with the scans, then you | [Check your own facts](../docs/checking-your-archive.md#check-your-own-facts) |
+| Check of a chapter | The project | A fresh reader with the scans, then you | [Check a chapter](../docs/checking-your-archive.md#check-a-chapter) |
 | Reading and judgment | The assistant, given the evidence | A person or a stronger model, with an answer key | [The four questions and three packets](#test-how-a-model-reads-evidence) |
 | Conversation | The assistant, over several turns | A person reading the transcript | [The opening prompts](#test-the-assistant-separately) |
 | Finding sources | The assistant, on real sites | A key of known records, then a person opening the links | [Test how a model finds records](#test-how-a-model-finds-records) |

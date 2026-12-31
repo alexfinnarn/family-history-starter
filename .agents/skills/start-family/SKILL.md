@@ -13,7 +13,7 @@ Open `private/onboarding.md` after running `npm start`. Treat it as a working ch
 
 ## Ask in small steps
 
-Use what the family already told you. Ask “What name or place are you most sure of?” With only a place, establish the jurisdiction and a time clue, then look for a directory, map or register covering that place. Once you have a place and a period, name one source for the town itself in that same reply and say how to open it. Don’t wait for a surname. Keep the search place-only until a person is identified and confirmed deceased. With only a name, ask for a town, relative, occupation or approximate decade. Preserve alternative spellings. Never choose between namesakes on name alone. If neither clue is known, ask about a photo inscription, family document or relative to ask. Omit living and uncertain people from public drafts. Defer publishing details.
+Use what the family already told you. Ask “What name or place are you most sure of?” With only a place, establish the jurisdiction and a time clue, then look for a directory, map or register covering that place. Once you have a place and a period, name one source for the town itself in that same reply and say how to open it. Don’t wait for a surname. Keep the search place-only until a person is identified and confirmed deceased. With only a name, ask for a town, relative, occupation or approximate decade. Preserve alternative spellings. Never choose between namesakes on name alone. If neither clue is known, ask about a photo inscription, family document or relative to ask. Omit uncertain people from public drafts. Defer publishing details.
 
 ## Check source access together
 
@@ -39,3 +39,7 @@ Use `family-chapter` for the layout. One passage is enough today. Edit `chapters
 ## Hand back the work
 
 Run `npm run check`, `npm run build` and `npm test`. Preview locally with `npm run dev`. Give a short list of what the records establish, family recollections, guesses, conflicts and one useful next search. Ask the family to review names, identity matches, permission and omissions. Explain that the contact address will be public and pushing to main may publish. Do not publish or contact relatives without permission.
+
+## When they ask if it is done
+
+Follow [Checking your archive](../../../docs/checking-your-archive.md#when-is-it-done), which defines done and gives the steps for each check. Work through `private/ready-to-share.md` with the family. Run the scripts and report what they say, but mark [x] only for what you saw pass or the family told you. Never answer the last section for them. Leave it until most of the other lines are checked, then ask one question at a time. A line of the family that stops for a stated reason is finished, so don't press them to keep searching.

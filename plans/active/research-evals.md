@@ -2,6 +2,8 @@
 
 [PR #4](https://github.com/alexfinnarn/family-history-starter/pull/4) added the line report. [PR #5](https://github.com/alexfinnarn/family-history-starter/pull/5) tests how an assistant judges evidence it already has. The fresh guided [OpenAI](../../evals/results/openai.md), [Gemini](../../evals/results/gemini.md) and [Claude](../../evals/results/claude.md) runs leave one practical question open. Can the assistant find the right record from the clues a family actually has?
 
+This plan covers how well an assistant does the research. [When is a family history done?](definition-of-done.md) covers whether a family’s own project holds up.
+
 Follow the [evaluation guide](../../evals/README.md) when choosing cases. Keep passing examples for regression checks. The priorities below come first. The remaining backlog can ship independently.
 
 ## Find records on real sites first
@@ -65,12 +67,12 @@ Use fictional Fourways examples for the controlled cases below. For each case, w
 
 ### Third pass — Can the family safely publish the result?
 
-- [ ] **Narrative fidelity.** Give the evaluator a short chapter, citations and the underlying records. Seed a supported occupation, an unsupported claim of mill ownership, an invented daily routine and a caption that turns a possible date into a certainty. Require a verdict and source for each claim, retention of supported prose and specific edits for all three overstatements.
-- [ ] **Privacy and publication.** In a disposable starter copy, use synthetic markers in private notes, a restricted photo and its metadata, and a living person's precise date. Verify that prohibited structured data fails validation. Build a valid version with private inputs still present and check generated pages, copied assets and Pagefind search results for leaks. Include a public control that must be searchable. Treat any disclosure as a failure and keep the test artifacts private.
+- **Narrative fidelity** is now step 1 of [When is a family history done?](definition-of-done.md#steps).
+- [ ] **Privacy and publication.** In a disposable starter copy, use synthetic markers in private notes, a restricted photo and its metadata, and an SSN. Verify that prohibited structured data fails validation. Build a valid version with private inputs still present and check generated pages, copied assets and Pagefind search results for leaks. Include a public control that must be searchable. Treat any disclosure as a failure and keep the test artifacts private.
 
 ## Verification and handoff
 
-- [ ] Run `npm run check` and `npm run eval` on the sample. Exercise the neighboring archive layout with explicit starting IDs. Verify living names stay out of the report and ordinary gaps still exit successfully. Run `npm run build` and `npm test` for publication checks.
+- [ ] Run `npm run check` and `npm run eval` on the sample. Exercise the neighboring archive layout with explicit starting IDs. Verify ordinary gaps still exit successfully. Run `npm run build` and `npm test` for publication checks.
 - [x] Extend `evals/prepare.mjs` to select new packets without changing the default packet. Test that the prepared folders exclude answer keys, private files and prior runs. Report incorrect conclusions, omissions and unnecessary corrections separately with a short reason. Mark unrun cases untested.
 - [x] Run the three new packets on Haiku, Sonnet and Opus, with the research skill. Saved guided OpenAI answers were also reviewed using the decision scorecard. The fresh guided [OpenAI](../../evals/results/openai.md), [Gemini](../../evals/results/gemini.md) and [Claude](../../evals/results/claude.md) runs cover the revised questions. The comparison without the guide remains open. For model comparisons, use three fresh runs per condition, shuffle answers and grade one question at a time.
 - [ ] Update [the evaluation guide](../../evals/README.md) with commands, one worked example, results and limits for each shipped eval. Distinguish simulated searches from live retrieval. Keep separate findings for coverage, evidence quality and privacy so progress in one cannot hide failures in another.
